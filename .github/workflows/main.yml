@@ -1,3 +1,4 @@
+
 name: Mathe-Abenteuer bauen und veröffentlichen
 
 on:
@@ -13,24 +14,43 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
 
       - name: Emscripten installieren
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+          actions-cache-folder: emsdk-cache
+
+      - name: Dateien prüfen
         run: |
-          git clone https://github.com/emscripten-core/emsdk.git
-          cd emsdk
-          ./emsdk install latest
-          ./emsdk activate latest
-          source ./emsdk_env.sh
-          cd "$GITHUB_WORKSPACE"
+          echo "Aktuelles Verzeichnis:"
+          pwd
+          echo "Dateien:"
+          ls -la
+          echo "src:"
+          ls -la src
+          test -f src/main.cpp
+
+      - name: Web-App bauen
+        run: |
           mkdir -p dist
-          em++ src/main.cpp -O2 --use-port=sdl2 -sALLOW_MEMORY_GROWTH=1 -o dist/index.html
+          em++ src/main.cpp \
+            -O2 \
+            --use-port=sdl2 \
+            -sALLOW_MEMORY_GROWTH=1 \
+            -o dist/index.html
 
-      - uses: actions/configure-pages@v5
+      - name: Pages konfigurieren
+        uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v4
+      - name: Webseite hochladen
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
-      - uses: actions/deploy-pages@v4
+      - name: Webseite veröffentlichen
+        uses: actions/deploy-pages@v4

@@ -140,9 +140,39 @@ static void saveData(){
   localStorage.setItem('ma_player_name',UTF8ToString($6));
  },bestPlus,bestMinus,bestEndless,bestAdventure,adventureLevel,adventureStars,playerName.c_str());
 }
-static void playTone(bool good){
- if(!soundOn)return;
- EM_ASM({try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=window.__maAudio||(window.__maAudio=new C());if(c.state==='suspended')c.resume();var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=$0?660:220;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.13);}catch(e){}},good?1:0);
+
+static void playTone(bool good) {
+    if (!soundOn) return;
+
+    EM_ASM({
+        try {
+            var C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return;
+
+            var c = window.__maAudio;
+            if (!c) {
+                c = new C();
+                window.__maAudio = c;
+            }
+
+            if (c.state === 'suspended') c.resume();
+
+            var o = c.createOscillator();
+            var g = c.createGain();
+
+            o.connect(g);
+            g.connect(c.destination);
+
+            o.frequency.value = $0 ? 660 : 220;
+            g.gain.setValueAtTime(0.07, c.currentTime);
+            g.gain.exponentialRampToValueAtTime(
+                0.001, c.currentTime + 0.12
+            );
+
+            o.start();
+            o.stop(c.currentTime + 0.13);
+        } catch (e) {}
+    }, good ? 1 : 0);
 }
 static void focusInput(){inputFocused=true;SDL_StartTextInput();SDL_Rect r{245,355,310,58};SDL_SetTextInputRect(&r);}
 static void blurInput(){inputFocused=false;SDL_StopTextInput();}

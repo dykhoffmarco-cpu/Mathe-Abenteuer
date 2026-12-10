@@ -1,1 +1,33 @@
-
+name: Mathe-Abenteuer bauen und veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+      - name: Emscripten installieren
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+      - name: C++ zu WebAssembly kompilieren
+        run: em++ src/main.cpp -O2 -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS='["_main"]' -sEXPORTED_RUNTIME_METHODS='["ccall"]' -o game.js
+      - name: Pages konfigurieren
+        uses: actions/configure-pages@v5
+      - name: Webseite vorbereiten
+        run: |
+          mkdir -p dist
+          cp index.html game.js game.wasm dist/
+      - name: Pages Artefakt hochladen
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - name: Webseite veröffentlichen
+        uses: actions/deploy-pages@v4

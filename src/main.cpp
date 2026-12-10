@@ -1,42 +1,93 @@
-#include <emscripten.h>
 #include <cstdlib>
 #include <ctime>
-#include <algorithm>
+#include <emscripten/emscripten.h>
 
-static int mode=0, limitValue=10, questionLimit=10, indexQ=0, correct=0, wrong=0;
-static int x=1,y=1,answer=2,levelNo=1,stars=0,secondsLeft=60;
-static int previousX=-1,previousY=-1;
-static bool plus=true, checked=false, finished=false;
-static double startedAt=0;
-static int randomInt(int n){ return n>0?std::rand()%n:0; }
-static double nowSeconds(){ return emscripten_get_now()/1000.0; }
-static void makeQuestion(){
-  checked=false;
-  int maxN=mode==3?std::min(1000,10+(levelNo-1)*10):limitValue;
-  do {
-    plus = mode==0 || (mode==2 && randomInt(2)==0) || (mode==3 && levelNo%2==1);
-    if(plus){ x=1+randomInt(std::max(2,maxN-1)); y=1+randomInt(std::max(1,maxN-x)); answer=x+y; }
-    else { x=1+randomInt(std::max(1,maxN)); y=randomInt(x+1); answer=x-y; }
-  } while(x==previousX && y==previousY);
-  previousX=x; previousY=y;
+namespace {
+int gameMode = 0;       // 0 plus, 1 minus, 2 endless, 3 adventure, 4 timed
+int maxNumber = 10;
+int questionLimit = 10;
+int questionCount = 0;
+int currentLevel = 1;
+int score = 0;
+int a = 0, b = 0, operation = 0, answer = 0;
+int previousA = -1, previousB = -1, previousOperation = -1;
+bool hasAnswered = false;
+bool randomSeeded = false;
 }
+
 extern "C" {
-EMSCRIPTEN_KEEPALIVE void game_init(){ std::srand((unsigned)std::time(nullptr)); }
-EMSCRIPTEN_KEEPALIVE void game_start(int m,int lim,int count){ mode=m;limitValue=lim;questionLimit=count;indexQ=0;correct=wrong=0;finished=false;secondsLeft=60;previousX=previousY=-1;startedAt=nowSeconds();makeQuestion(); }
-EMSCRIPTEN_KEEPALIVE int game_a(){return x;}
-EMSCRIPTEN_KEEPALIVE int game_b(){return y;}
-EMSCRIPTEN_KEEPALIVE int game_is_plus(){return plus?1:0;}
-EMSCRIPTEN_KEEPALIVE int game_checked(){return checked?1:0;}
-EMSCRIPTEN_KEEPALIVE int game_finished(){return finished?1:0;}
-EMSCRIPTEN_KEEPALIVE int game_correct(){return correct;}
-EMSCRIPTEN_KEEPALIVE int game_wrong(){return wrong;}
-EMSCRIPTEN_KEEPALIVE int game_index(){return indexQ+1;}
-EMSCRIPTEN_KEEPALIVE int game_level(){return levelNo;}
-EMSCRIPTEN_KEEPALIVE int game_stars(){return stars;}
-EMSCRIPTEN_KEEPALIVE int game_boss(){return mode==3 && levelNo%5==0;}
-EMSCRIPTEN_KEEPALIVE int game_seconds(){ if(mode!=3)return 60; int remain=60-(int)(nowSeconds()-startedAt);secondsLeft=std::max(0,remain);if(!secondsLeft)finished=true;return secondsLeft; }
-EMSCRIPTEN_KEEPALIVE int game_check(int entered){ if(checked||finished)return -1;checked=true;if(entered==answer){++correct;return 1;}++wrong;return 0; }
-EMSCRIPTEN_KEEPALIVE int game_solution(){return answer;}
-EMSCRIPTEN_KEEPALIVE int game_next(){ if(!checked||finished)return 0;++indexQ;int count=mode==3?(game_boss()?5:10):questionLimit;if(mode!=2&&indexQ>=count){finished=true;if(mode==3){++levelNo;stars+=correct>=count-1?3:1;}return 0;}makeQuestion();return 1; }
-EMSCRIPTEN_KEEPALIVE int game_mode(){return mode;}
+
+EMSCRIPTEN_KEEPALIVE
+void start_game(int selectedMode, int numberRange, int questions, int selectedLevel) {
+    if (!randomSeeded) {
+        std::srand(static_cast<unsigned int>(std::time(nullptr)));
+        randomSeeded = true;
+    }
+
+    gameMode = selectedMode;
+    maxNumber = numberRange < 1 ? 10 : numberRange;
+    questionLimit = questions < 1 ? 10 : questions;
+    currentLevel = selectedLevel < 1 ? 1 : selectedLevel;
+    questionCount = 0;
+    score = 0;
+    previousA = previousB = previousOperation = -1;
+    hasAnswered = false;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void generate_question() {
+    int tries = 0;
+    do {
+        a = std::rand() % (maxNumber + 1);
+        b = std::rand() % (maxNumber + 1);
+
+        if (gameMode == 0) operation = 0;
+        else if (gameMode == 1) operation = 1;
+        else operation = std::rand() % 2;
+
+        // Im Plusmodus bleibt auch das Ergebnis innerhalb des gewählten Zahlenraums.
+        if (operation == 0) b = std::rand() % (maxNumber - a + 1);
+
+        if (operation == 1 && b > a) {
+            const int temp = a;
+            a = b;
+            b = temp;
+        }
+        ++tries;
+    } while (a == previousA && b == previousB &&
+             operation == previousOperation && tries < 100);
+
+    previousA = a;
+    previousB = b;
+    previousOperation = operation;
+    answer = operation == 0 ? a + b : a - b;
+    hasAnswered = false;
+    ++questionCount;
+}
+
+EMSCRIPTEN_KEEPALIVE int get_number_a() { return a; }
+EMSCRIPTEN_KEEPALIVE int get_number_b() { return b; }
+EMSCRIPTEN_KEEPALIVE int get_operation() { return operation; }
+EMSCRIPTEN_KEEPALIVE int get_score() { return score; }
+EMSCRIPTEN_KEEPALIVE int get_question_count() { return questionCount; }
+EMSCRIPTEN_KEEPALIVE int get_question_limit() { return questionLimit; }
+EMSCRIPTEN_KEEPALIVE int get_level() { return currentLevel; }
+
+EMSCRIPTEN_KEEPALIVE
+int check_answer(int userAnswer) {
+    if (hasAnswered) return -1;
+    hasAnswered = true;
+    if (userAnswer == answer) {
+        score += 10;
+        return 1;
+    }
+    return 0;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int get_finished() {
+    if (gameMode == 2 || gameMode == 4) return 0;
+    return questionCount >= questionLimit ? 1 : 0;
+}
+
 }

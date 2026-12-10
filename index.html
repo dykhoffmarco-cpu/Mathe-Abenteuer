@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Mathe-Abenteuer</title>
+<style>
+:root{color-scheme:dark;--bg:#101526;--panel:#1b2440;--panel2:#222e50;--text:#f7f8ff;--muted:#b7c1df;--cyan:#62e6e0;--pink:#ff83b7;--gold:#ffd36b;--green:#80e6a2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);background:radial-gradient(ellipse at 15% 0%,#344b82 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#663b76 0,transparent 32%),var(--bg);padding:20px}
+button,input,select{font:inherit}
+button{border:0;cursor:pointer;color:#111827;font-weight:800;border-radius:16px;padding:13px 18px;background:linear-gradient(135deg,var(--cyan),#a1f4d0);box-shadow:0 6px 0 #258d91;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+button:active{transform:translateY(2px);box-shadow:0 3px 0 #258d91}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.secondary{background:linear-gradient(135deg,#d9dfff,#a9b8ff);box-shadow:0 6px 0 #6476b9}
+button.pink{background:linear-gradient(135deg,#ffb4d2,var(--pink));box-shadow:0 6px 0 #ad4778}
+button.dark{background:#303d61;color:var(--text);box-shadow:0 6px 0 #18223c}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.app{width:min(980px,100%);margin:0 auto}
+header{text-align:center;margin:10px 0 24px}
+.logo{font-size:clamp(2rem,7vw,3.8rem);font-weight:1000;letter-spacing:-.06em;margin:0;text-shadow:0 5px 0 #28365e}
+.logo span{color:var(--gold)}
+.tagline{color:var(--muted);margin:7px 0}
+.panel{background:linear-gradient(145deg,rgba(35,47,81,.96),rgba(22,30,54,.96));border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 55px #070b18a8;margin-bottom:18px}
+h2{margin:0 0 16px;font-size:1.45rem}
+h3{margin:0 0 8px}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode-card{min-height:104px;text-align:left;color:var(--text);background:linear-gradient(145deg,#34466f,#253253);box-shadow:0 6px 0 #151e38;border:1px solid #ffffff18}
+.mode-card strong{display:block;font-size:1.12rem;margin-bottom:5px}
+.mode-card small{color:#d0d8f0;font-weight:500}
+.settings{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.field{flex:1;min-width:145px}
+label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:7px}
+select,input{width:100%;padding:12px 13px;border-radius:13px;border:1px solid #64749b;background:#121a30;color:var(--text)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-weight:700}
+.pill{background:#111a30;border:1px solid #ffffff18;border-radius:999px;padding:8px 13px}
+.progress{height:10px;background:#111a30;border-radius:99px;overflow:hidden;margin:16px 0 24px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .25s}
+.question{font-size:clamp(2.6rem,10vw,5.3rem);font-weight:1000;letter-spacing:-.04em;text-align:center;margin:25px 0 20px}
+.answer-row{display:flex;gap:10px;max-width:440px;margin:0 auto}
+.answer-row input{text-align:center;font-size:1.6rem;font-weight:800;min-width:0}
+.answer-row button{white-space:nowrap}
+.feedback{text-align:center;min-height:32px;font-weight:800;margin:18px 0 0}
+.good{color:var(--green)}.bad{color:#ff9eae}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.level{min-height:65px;padding:8px;background:linear-gradient(145deg,#34466f,#253253);color:white;box-shadow:0 4px 0 #151e38;border:1px solid #ffffff18}
+.level.current{outline:3px solid var(--gold);outline-offset:2px}
+.level.done{background:linear-gradient(145deg,#247d73,#15564f);box-shadow:0 4px 0 #103c3b}
+.level.locked{opacity:.35}
+.note{color:var(--muted);font-size:.92rem;line-height:1.5}
+.score-list{padding-left:22px;color:var(--muted)}
+footer{text-align:center;color:#8f9cbd;font-size:.82rem;margin:22px 0}
+@media(max-width:560px){body{padding:12px}.mode-grid{grid-template-columns:1fr}.answer-row{flex-direction:column}.answer-row button{width:100%}.panel{border-radius:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <p class="logo">MATHE<span>·</span>ABENTEUER</p>
+  <p class="tagline">Rechne dich durch neue Welten!</p>
+</header>
+
+<section id="home" class="panel">
+  <h2>Wähle dein Abenteuer</h2>
+  <div class="mode-grid">
+    <button class="mode-card" onclick="chooseMode(0)"><strong>➕ Plus</strong><small>Trainiere das Addieren</small></button>
+    <button class="mode-card" onclick="chooseMode(1)"><strong>➖ Minus</strong><small>Trainiere das Subtrahieren</small></button>
+    <button class="mode-card" onclick="chooseMode(2)"><strong>♾️ Endlos</strong><small>Gemischte Aufgaben ohne Limit</small></button>
+    <button class="mode-card" onclick="chooseMode(4)"><strong>⏱️ 60 Sekunden</strong><small>Wie viele schaffst du?</small></button>
+  </div>
+  <div class="settings">
+    <div class="field"><label for="range">Zahlenraum</label><select id="range"><option value="10">Bis 10</option><option value="100" selected>Bis 100</option><option value="1000">Bis 1000</option></select></div>
+    <div class="field"><label for="count">Aufgaben pro Runde</label><select id="count"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></div>
+  </div>
+  <p class="note">Im Endlos- und Zeitmodus werden Plus- und Minusaufgaben gemischt. Deine Abenteuer-Fortschritte und Bestleistungen werden auf diesem Gerät gespeichert.</p>
+  <div class="actions"><button class="secondary" onclick="showMap()">🗺️ Abenteuerkarte</button><button class="dark" onclick="showScores()">🏆 Bestleistungen</button></div>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="topline"><span class="pill" id="modeLabel">Plus</span><span class="pill" id="levelLabel">Level 1</span><span class="pill" id="scoreLabel">⭐ 0</span><span class="pill" id="timerLabel">20 / 20</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div id="question" class="question">7 + 5 = ?</div>
+  <div class="answer-row"><input id="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="Deine Antwort" aria-label="Deine Antwort"><button id="checkButton" onclick="checkAnswer()">Antwort prüfen</button></div>
+  <p id="feedback" class="feedback" aria-live="polite"></p>
+  <div class="actions"><button class="dark" onclick="backHome()">⟵ Menü</button></div>
+</section>
+
+<section id="map" class="panel hidden">
+  <h2>🗺️ Abenteuerkarte</h2>
+  <p class="note">Schließe ein Level ab, um das nächste freizuschalten. Jedes zehnte Level ist ein Bosslevel.</p>
+  <div id="mapGrid" class="map-grid"></div>
+  <div class="actions"><button class="dark" onclick="backHome()">⟵ Menü</button></div>
+</section>
+
+<section id="scores" class="panel hidden">
+  <h2>🏆 Deine Bestleistungen</h2>
+  <ol id="scoreList" class="score-list"></ol>
+  <p class="note">Die Liste wird nur in diesem Browser auf diesem Gerät gespeichert.</p>
+  <div class="actions"><button class="dark" onclick="backHome()">⟵ Menü</button><button class="pink" onclick="clearScores()">Liste löschen</button></div>
+</section>
+
+<section id="finish" class="panel hidden">
+  <h2 id="finishTitle">Runde geschafft!</h2>
+  <p id="finishText"></p>
+  <div class="actions"><button id="nextAdventure" onclick="continueAdventure()">Nächstes Level</button><button class="secondary" onclick="backHome()">Zum Menü</button><button class="dark" onclick="showMap()">Abenteuerkarte</button></div>
+</section>
+<footer>Mathe-Abenteuer · Läuft direkt im Browser</footer>
+</div>
+
+<script>
+var Module = {
+  onRuntimeInitialized: function () {
+    wasmReady = true;
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
+  }
+};
+let wasmReady = false;
+let selectedMode = 0;
+let activeMode = 0;
+let selectedLevel = 1;
+let scoreAtStart = 0;
+let secondsLeft = 60;
+let timerHandle = null;
+let gameActive = false;
+let waitingForNext = false;
+let currentQuestionLimit = 20;
+let currentRange = 100;
+let lastSaved = false;
+
+const $ = id => document.getElementById(id);
+const readStore = (key, fallback) => {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+  catch (_) { return fallback; }
+};
+const saveStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} };
+let unlockedLevel = Math.max(1, Number(readStore("ma_unlocked", 1)) || 1);
+let completedLevels = readStore("ma_completed", []);
+let highscores = readStore("ma_scores", []);
+
+function call(name, returnType, argTypes = [], args = []) {
+  if (!wasmReady) throw new Error("Das Spiel wird noch geladen. Bitte kurz warten.");
+  return Module.ccall(name, returnType, argTypes, args);
+}
+function chooseMode(mode) {
+  selectedMode = mode;
+  startGame(mode, Number($("range").value), Number($("count").value), 1);
+}
+function startGame(mode, range, count, level) {
+  if (!wasmReady) { alert("Das Spiel wird noch geladen. Bitte versuche es gleich noch einmal."); return; }
+  stopTimer();
+  activeMode = mode;
+  currentRange = range;
+  currentQuestionLimit = count;
+  selectedLevel = level;
+  lastSaved = false;
+  call("start_game", null, ["number","number","number","number"], [mode, range, count, level]);
+  $("home").classList.add("hidden");
+  $("map").classList.add("hidden");
+  $("scores").classList.add("hidden");
+  $("finish").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("modeLabel").textContent = modeName(mode);
+  $("levelLabel").textContent = mode === 3 ? (level % 10 === 0 ? "👑 Boss " : "Level ") + level : mode === 4 ? "Zeitmodus" : "Freies Spiel";
+  $("scoreLabel").textContent = "⭐ 0";
+  $("timerLabel").textContent = mode === 4 ? "60 s" : mode === 2 ? "Endlos" : "0 / " + count;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("checkButton").disabled = false;
+  $("checkButton").textContent = "Antwort prüfen";
+  gameActive = true;
+  waitingForNext = false;
+  nextQuestion();
+  if (mode === 4) startTimer();
+}
+function modeName(mode) {
+  return ["Plus","Minus","Endlos","Abenteuer","60 Sekunden"][mode] || "Mathe-Abenteuer";
+}
+function nextQuestion() {
+  call("generate_question", null);
+  const a = call("get_number_a", "number");
+  const b = call("get_number_b", "number");
+  const op = call("get_operation", "number") === 0 ? "+" : "−";
+  $("question").textContent = `${a} ${op} ${b} = ?`;
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("answer").focus();
+  $("checkButton").textContent = "Antwort prüfen";
+  $("checkButton").disabled = false;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  waitingForNext = false;
+  updateStats();
+}
+function updateStats() {
+  const score = call("get_score", "number");
+  const count = call("get_question_count", "number");
+  $("scoreLabel").textContent = "⭐ " + score;
+  if (activeMode === 4) $("timerLabel").textContent = secondsLeft + " s";
+  else if (activeMode === 2) $("timerLabel").textContent = count + " Aufgaben";
+  else $("timerLabel").textContent = count + " / " + currentQuestionLimit;
+  const percent = activeMode === 2 || activeMode === 4 ? Math.min(100, (score % 100) / 100 * 100) : Math.min(100, count / currentQuestionLimit * 100);
+  $("progressBar").style.width = percent + "%";
+}
+function checkAnswer() {
+  if (!gameActive) return;
+  if (waitingForNext) {
+    const finished = activeMode !== 2 && activeMode !== 4 && call("get_finished", "number") === 1;
+    if (finished) finishGame();
+    else nextQuestion();
+    return;
+  }
+  const raw = $("answer").value.trim();
+  if (raw === "") { $("feedback").textContent = "Gib zuerst eine Antwort ein."; $("feedback").className = "feedback bad"; $("answer").focus(); return; }
+  const result = call("check_answer", "number", ["number"], [Number(raw)]);
+  if (result === 1) {
+    $("feedback").textContent = "Richtig! +10 Punkte ✨";
+    $("feedback").className = "feedback good";
+  } else {
+    $("feedback").textContent = "Noch nicht ganz. Versuch es bei der nächsten Aufgabe!";
+    $("feedback").className = "feedback bad";
+  }
+  $("answer").disabled = true;
+  waitingForNext = true;
+  $("checkButton").textContent = "Weiter";
+  updateStats();
+  if (activeMode !== 2 && activeMode !== 4 && call("get_finished", "number") === 1) $("checkButton").textContent = "Ergebnis ansehen";
+  if (activeMode === 2 || activeMode === 4) $("answer").disabled = true;
+}
+$("answer").addEventListener("keydown", e => { if (e.key === "Enter") checkAnswer(); });
+
+function startTimer() {
+  secondsLeft = 60;
+  updateStats();
+  timerHandle = setInterval(() => {
+    secondsLeft--;
+    updateStats();
+    if (secondsLeft <= 0) {
+      stopTimer();
+      gameActive = false;
+      saveHighscore("Zeitmodus");
+      $("game").classList.add("hidden");
+      $("finish").classList.remove("hidden");
+      $("finishTitle").textContent = "Zeit ist um! ⏱️";
+      $("finishText").textContent = "Du hast " + call("get_score", "number") + " Punkte erreicht.";
+      $("nextAdventure").classList.add("hidden");
+    }
+  }, 1000);
+}
+function stopTimer() { if (timerHandle !== null) clearInterval(timerHandle); timerHandle = null; }
+function saveHighscore(label) {
+  if (lastSaved) return;
+  lastSaved = true;
+  const entry = { label, score: call("get_score", "number"), date: new Date().toLocaleDateString("de-DE") };
+  highscores.push(entry);
+  highscores.sort((a,b) => b.score - a.score);
+  highscores = highscores.slice(0, 10);
+  saveStore("ma_scores", highscores);
+}
+function finishGame() {
+  stopTimer();
+  gameActive = false;
+  const score = call("get_score", "number");
+  if (activeMode === 3) {
+    if (!completedLevels.includes(selectedLevel)) completedLevels.push(selectedLevel);
+    unlockedLevel = Math.max(unlockedLevel, selectedLevel + 1);
+    saveStore("ma_completed", completedLevels);
+    saveStore("ma_unlocked", unlockedLevel);
+    saveHighscore(selectedLevel % 10 === 0 ? "Bosslevel " + selectedLevel : "Abenteuerlevel " + selectedLevel);
+  } else saveHighscore(modeName(activeMode));
+  $("game").classList.add("hidden");
+  $("finish").classList.remove("hidden");
+  $("finishTitle").textContent = activeMode === 3 ? (selectedLevel % 10 === 0 ? "Boss besiegt! 👑" : "Level geschafft! 🎉") : "Runde geschafft! 🎉";
+  $("finishText").textContent = "Du hast " + score + " Punkte erreicht." + (activeMode === 3 ? " Level " + (selectedLevel + 1) + " ist jetzt freigeschaltet." : "");
+  $("nextAdventure").classList.toggle("hidden", activeMode !== 3);
+}
+function continueAdventure() { startAdventure(selectedLevel + 1); }
+function startAdventure(level) {
+  if (level > unlockedLevel) return;
+  const range = level <= 5 ? 10 : level <= 15 ? 100 : 1000;
+  startGame(3, range, 10, level);
+}
+function showMap() {
+  stopTimer();
+  gameActive = false;
+  $("home").classList.add("hidden"); $("game").classList.add("hidden"); $("scores").classList.add("hidden"); $("finish").classList.add("hidden");
+  $("map").classList.remove("hidden");
+  const grid = $("mapGrid"); grid.innerHTML = "";
+  const maxVisible = Math.max(30, unlockedLevel + 9);
+  for (let level = 1; level <= maxVisible; level++) {
+    const btn = document.createElement("button");
+    const done = completedLevels.includes(level);
+    const locked = level > unlockedLevel;
+    btn.className = "level" + (done ? " done" : "") + (locked ? " locked" : "") + (level === unlockedLevel ? " current" : "");
+    btn.disabled = locked;
+    btn.textContent = level % 10 === 0 ? "👑 " + level : (done ? "✓ " : "") + level;
+    btn.title = level % 10 === 0 ? "Bosslevel " + level : "Level " + level;
+    btn.addEventListener("click", () => startAdventure(level));
+    grid.appendChild(btn);
+  }
+}
+function showScores() {
+  $("home").classList.add("hidden"); $("game").classList.add("hidden"); $("map").classList.add("hidden"); $("finish").classList.add("hidden");
+  $("scores").classList.remove("hidden");
+  const list = $("scoreList"); list.innerHTML = "";
+  if (!highscores.length) { const li = document.createElement("li"); li.textContent = "Noch keine Bestleistungen. Starte deine erste Runde!"; list.appendChild(li); return; }
+  highscores.forEach(item => { const li = document.createElement("li"); li.textContent = `${item.label}: ${item.score} Punkte (${item.date})`; list.appendChild(li); });
+}
+function clearScores() {
+  if (!confirm("Möchtest du wirklich alle Bestleistungen löschen?")) return;
+  highscores = []; saveStore("ma_scores", highscores); showScores();
+}
+function backHome() {
+  stopTimer(); gameActive = false;
+  $("game").classList.add("hidden"); $("map").classList.add("hidden"); $("scores").classList.add("hidden"); $("finish").classList.add("hidden");
+  $("home").classList.remove("hidden");
+}
+document.querySelectorAll("button").forEach(b => b.disabled = true);
+</script>
+<script src="game.js"></script>
+</body>
+</html>

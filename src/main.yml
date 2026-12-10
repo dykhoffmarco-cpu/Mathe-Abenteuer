@@ -1,0 +1,53 @@
+name: Mathe-Abenteuer bauen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Emscripten einrichten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+          actions-cache-folder: emsdk-cache
+
+      - name: Spiel kompilieren
+        run: |
+          mkdir -p dist
+          em++ src/main.cpp -O2 -sWASM=1 -sALLOW_MEMORY_GROWTH=1 --no-entry \
+            -sEXPORTED_FUNCTIONS='["_start_game","_generate_question","_get_number_a","_get_number_b","_get_operation","_get_score","_get_question_count","_get_question_limit","_get_level","_check_answer","_get_finished"]' \
+            -sEXPORTED_RUNTIME_METHODS='["ccall"]' \
+            -o dist/game.js
+          cp index.html dist/index.html
+
+      - name: GitHub-Pages-Artefakt hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

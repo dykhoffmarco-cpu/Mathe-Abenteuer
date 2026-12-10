@@ -34,36 +34,59 @@ void start_game(int selectedMode, int numberRange, int questions, int selectedLe
     hasAnswered = false;
 }
 
+
 EMSCRIPTEN_KEEPALIVE
 void generate_question() {
     int tries = 0;
+
     do {
         a = std::rand() % (maxNumber + 1);
         b = std::rand() % (maxNumber + 1);
 
-        if (gameMode == 0) operation = 0;
-        else if (gameMode == 1) operation = 1;
-        else operation = std::rand() % 2;
-
-        // Im Plusmodus bleibt auch das Ergebnis innerhalb des gewählten Zahlenraums.
-        if (operation == 0) b = std::rand() % (maxNumber - a + 1);
-
-        if (operation == 1 && b > a) {
-            const int temp = a;
-            a = b;
-            b = temp;
+        if (gameMode == 0) {
+            operation = 0;
+        } else if (gameMode == 1) {
+            operation = 1;
+        } else {
+            operation = std::rand() % 2;
         }
-        ++tries;
-    } while (a == previousA && b == previousB &&
-             operation == previousOperation && tries < 100);
+
+        // Bei Minus darf das Ergebnis nicht 0 sein.
+        if (operation == 1) {
+            if (a == b) {
+                ++tries;
+                continue;
+            }
+
+            if (b > a) {
+                int temp = a;
+                a = b;
+                b = temp;
+            }
+        }
+
+        // Bei Plus sollen ebenfalls keine Null-Ergebnisse entstehen.
+        if (a + b == 0) {
+            ++tries;
+            continue;
+        }
+
+    } while (
+        (a == previousA && b == previousB &&
+         operation == previousOperation) ||
+        (operation == 1 && a == b) ||
+        tries >= 100
+    );
 
     previousA = a;
     previousB = b;
     previousOperation = operation;
+
     answer = operation == 0 ? a + b : a - b;
     hasAnswered = false;
     ++questionCount;
 }
+
 
 EMSCRIPTEN_KEEPALIVE int get_number_a() { return a; }
 EMSCRIPTEN_KEEPALIVE int get_number_b() { return b; }

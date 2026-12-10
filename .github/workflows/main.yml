@@ -18,7 +18,7 @@ jobs:
         with:
           version: 3.1.64
       - name: C++ zu WebAssembly kompilieren
-        run: em++ src/main.cpp -O2 -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sNO_ENTRY=1 -sEXPORTED_FUNCTIONS='["_start_game"]' -sEXPORTED_RUNTIME_METHODS='["ccall"]' -o game.js
+        run: em++ src/main.cpp -O2 -sWASM=1 -sALLOW_MEMORY_GROWTH=1 --no-entry -sEXPORTED_FUNCTIONS='["_start_game"]' -sEXPORTED_RUNTIME_METHODS='["ccall"]' -o game.js
       - name: Pages konfigurieren
         uses: actions/configure-pages@v5
       - name: Webseite vorbereiten

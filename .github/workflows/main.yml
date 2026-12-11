@@ -1,8 +1,7 @@
-name: Mathe-Abenteuer bauen und veröffentlichen
-
+name: Build and Deploy Mathe-Abenteuer
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -20,27 +19,30 @@ jobs:
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
-
-      - name: Emscripten einrichten
+      - name: Emscripten installieren
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: latest
+          version: 3.1.64
           actions-cache-folder: emsdk-cache
-
-      - name: Spiel kompilieren
+      - name: Build-Verzeichnis vorbereiten
+        run: mkdir -p dist
+      - name: C++ zu WebAssembly kompilieren
         run: |
-          mkdir -p dist
-          em++ src/main.cpp -O2 -sWASM=1 -sALLOW_MEMORY_GROWTH=1 --no-entry \
-            -sEXPORTED_FUNCTIONS='["_start_game","_generate_question","_get_number_a","_get_number_b","_get_operation","_get_score","_get_question_count","_get_question_limit","_get_level","_check_answer","_get_finished"]' \
-            -sEXPORTED_RUNTIME_METHODS='["ccall"]' \
+          em++ src/main.cpp -O2 -std=c++17 \
+            --no-entry \
+            -sWASM=1 \
+            -sENVIRONMENT=web \
+            -sALLOW_MEMORY_GROWTH=1 \
+            -sEXPORTED_FUNCTIONS='["_game_init","_game_start","_game_a","_game_b","_game_op","_game_answer","_game_check","_game_next","_game_checked","_game_finished","_game_correct","_game_wrong","_game_index","_game_limit"]' \
+            -sEXPORTED_RUNTIME_METHODS='[]' \
             -o dist/game.js
           cp index.html dist/index.html
-
-      - name: GitHub-Pages-Artefakt hochladen
+      - name: GitHub Pages konfigurieren
+        uses: actions/configure-pages@v5
+      - name: Website hochladen
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-
   deploy:
     environment:
       name: github-pages

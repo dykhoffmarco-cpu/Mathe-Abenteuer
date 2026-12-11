@@ -1,87 +1,147 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a3b">
 <title>Mathe-Abenteuer 3.0</title>
 <style>
-:root{--ink:#172554;--blue:#2563eb;--gold:#fbbf24;--mint:#34d399;--paper:#fffdf5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 5%,#bfdbfe 0,transparent 28%),radial-gradient(circle at 90% 15%,#fde68a 0,transparent 25%),linear-gradient(145deg,#dbeafe,#fef3c7 65%,#dcfce7)}
-button,input,select{font:inherit}button{border:0;cursor:pointer;font-weight:800;border-radius:16px;padding:13px 18px;box-shadow:0 4px 0 #17255430;transition:.12s}button:active{transform:translateY(3px);box-shadow:0 1px 0 #17255430}
-.app{max-width:1000px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{font-size:38px;filter:drop-shadow(0 3px 0 #0002)}h1{font-size:clamp(24px,5vw,38px);margin:0;line-height:1}.sub{opacity:.75;font-weight:650}.pill{background:#fff9;padding:10px 15px;border-radius:99px;font-weight:850}
-.panel{margin:22px 0;background:#ffffffd9;border:3px solid white;border-radius:28px;padding:clamp(18px,4vw,32px);box-shadow:0 12px 30px #1e3a8a18}
-h2{margin:0 0 8px;font-size:clamp(23px,4vw,32px)}p{line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
-.mode{min-height:135px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-size:20px;border:3px solid #ffffff80}
-.mode small{font-size:13px;font-weight:650;opacity:.9}.mplus{background:linear-gradient(135deg,#2563eb,#60a5fa)}.mminus{background:linear-gradient(135deg,#ea580c,#fb923c)}.mend{background:linear-gradient(135deg,#7c3aed,#a78bfa)}.mad{background:linear-gradient(135deg,#059669,#34d399)}.mtime{background:linear-gradient(135deg,#be123c,#fb7185)}.mrank{background:linear-gradient(135deg,#475569,#94a3b8)}.mshop{background:linear-gradient(135deg,#a16207,#fbbf24)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--blue);color:white}.secondary{background:#e2e8f0;color:var(--ink)}.gold{background:var(--gold);color:#713f12}
-.hidden{display:none!important}.field{display:grid;gap:6px;margin:12px 0;font-weight:750}.field input,.field select{padding:12px;border:2px solid #bfdbfe;border-radius:12px;background:white;min-width:0}
-.gamehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.stat{background:#eff6ff;border-radius:14px;padding:9px 13px;font-weight:800}
-.question{font-size:clamp(48px,12vw,76px);font-weight:950;text-align:center;padding:30px 8px 18px;letter-spacing:2px}.answer{display:block;width:min(100%,360px);margin:auto;text-align:center;font-size:32px;font-weight:900;padding:12px;border:3px solid #93c5fd;border-radius:16px}
-.feedback{text-align:center;font-weight:850;font-size:20px;min-height:32px;margin:12px}
-.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:9px;margin:20px 0}.node{padding:12px 4px;text-align:center;background:#dbeafe;border-radius:14px;font-weight:900}.node.done{background:#bbf7d0}.node.current{background:#fde68a;outline:3px solid #f59e0b}
-.list{display:grid;gap:8px}.entry{display:flex;justify-content:space-between;padding:12px;background:#f1f5f9;border-radius:12px;font-weight:750}
-.shopitem{background:#fff7ed;border:2px solid #fed7aa;border-radius:18px;padding:15px}.shopitem button{margin-top:8px}
-footer{text-align:center;opacity:.65;font-size:12px;padding:10px}
-@media(max-width:560px){.app{padding:12px}.panel{border-radius:20px}.top{align-items:flex-start}.question{padding:20px 4px}.mode{min-height:112px}}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900;1000&display=swap');
+:root{--navy:#111a3b;--navy2:#202c58;--ink:#172044;--muted:#7580a8;--paper:#fffdf6;--gold:#ffcf55;--cyan:#5be0e6;--pink:#ff7da9;--green:#55d6a1;--violet:#a88bff;--shadow:0 18px 45px #09112d35}
+*{box-sizing:border-box}html{min-height:100%;background:#101936}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 10% 5%,#31477e 0,transparent 35%),radial-gradient(ellipse at 90% 15%,#4c347e 0,transparent 30%),linear-gradient(145deg,#111a3b,#1d2852 60%,#172b4b);overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer;border:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #65e7ed;outline-offset:3px}
+.app{width:min(1160px,100%);margin:auto;padding:22px 24px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;color:white;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#ffd86d,#ff9e59);box-shadow:0 7px 0 #a85b4a,0 12px 25px #0003;transform:rotate(-5deg)}
+.brand h1{font-size:clamp(21px,4vw,31px);line-height:1;margin:0;font-weight:1000;letter-spacing:-.7px}.brand h1 span{color:var(--gold)}.brand small{display:block;color:#b9c7ee;font-weight:800;letter-spacing:1.6px;font-size:10px;margin-top:6px;text-transform:uppercase}
+.top-right{display:flex;gap:10px;align-items:center}.crystal-pill,.icon-btn{background:#ffffff16;border:1px solid #ffffff25;color:white;border-radius:16px;padding:10px 15px;font-weight:900;backdrop-filter:blur(8px)}.crystal-pill{color:#ffe28c}.icon-btn{font-size:18px;padding:10px 13px}
+.hero{position:relative;overflow:hidden;padding:32px clamp(20px,4vw,42px);border:1px solid #ffffff35;border-radius:30px;color:white;background:linear-gradient(110deg,#3b58a2ed,#5543a7e8 65%,#8d4e9be8);box-shadow:var(--shadow);margin-bottom:22px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.hero:before{width:260px;height:260px;right:9%;top:-150px;background:#ffffff13}.hero:after{width:180px;height:180px;right:2%;bottom:-130px;background:#ffcf5530}
+.hero-content{position:relative;z-index:1;max-width:680px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#ffe08c;font-weight:1000}.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 10px;font-weight:1000;letter-spacing:-1.3px}.hero p{color:#e1e7ff;max-width:590px;line-height:1.55;margin:0;font-weight:700}.hero-art{position:absolute;right:5%;bottom:-13px;font-size:clamp(90px,16vw,160px);filter:drop-shadow(0 13px 10px #10102b55);transform:rotate(8deg);animation:float 3.6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-9px) rotate(4deg)}}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;color:white;margin:25px 2px 12px}.section-head h3{margin:0;font-size:19px;font-weight:1000}.section-head span{font-size:12px;color:#aab8df;font-weight:800}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mode-card{position:relative;overflow:hidden;min-height:150px;text-align:left;padding:19px;border-radius:23px;color:white;box-shadow:0 8px 0 #0b1434a8,0 16px 25px #080f2b30;transition:transform .18s,filter .18s}
+.mode-card:hover{transform:translateY(-4px);filter:brightness(1.07)}.mode-card:active{transform:translateY(2px);box-shadow:0 3px 0 #0b1434a8}
+.mode-card .emoji{font-size:34px;display:block;margin-bottom:12px;filter:drop-shadow(0 4px 2px #0002)}.mode-card strong{display:block;font-size:19px;font-weight:1000}.mode-card small{display:block;margin-top:3px;font-size:12px;color:#ffffffdc;font-weight:800}.mode-card:after{content:"";position:absolute;width:110px;height:110px;border:17px solid #ffffff17;border-radius:50%;right:-25px;top:-30px}
+.plus{background:linear-gradient(135deg,#2378d8,#39b9dc)}.minus{background:linear-gradient(135deg,#e36a42,#f5a54c)}.endless{background:linear-gradient(135deg,#7550d9,#a47cf4)}.adventure{background:linear-gradient(135deg,#0b987d,#45c89b)}.timed{background:linear-gradient(135deg,#d94b79,#fa8d8c)}.ranks{background:linear-gradient(135deg,#394a78,#667ba9)}.shop{background:linear-gradient(135deg,#a66a1e,#e9b64b)}
+.bottom-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:18px}.mini-panel{border:1px solid #ffffff2a;border-radius:22px;padding:18px;color:white;background:#ffffff10;backdrop-filter:blur(8px)}.mini-panel h3{margin:0 0 10px;font-size:16px}.progress-track{height:12px;background:#080f2c80;border-radius:99px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#4de1ba,#ffe27c);border-radius:99px;width:0;transition:width .3s}.mini-row{display:flex;justify-content:space-between;gap:10px;color:#cbd6f3;font-size:12px;font-weight:800;margin:10px 0}
+.view{display:none}.view.active{display:block;animation:appear .24s ease}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--paper);border-radius:28px;padding:clamp(19px,4vw,32px);box-shadow:var(--shadow);border:1px solid #fff}
+.panel h2{font-size:clamp(23px,4vw,32px);margin:0 0 7px;font-weight:1000;color:#18244d}.lead{color:#687397;font-weight:700;line-height:1.5;margin:0 0 20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.btn{border-radius:14px;padding:12px 18px;font-weight:1000;box-shadow:0 4px 0 #15204a25;transition:.12s}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #15204a25}.primary{background:#356ce0;color:white}.secondary{background:#e8edfa;color:#26345f}.gold{background:#ffd46d;color:#66420b}.green{background:#32bd91;color:white}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:7px;font-weight:900;color:#4a567c}.field select,.field input{width:100%;padding:12px 13px;border:2px solid #dce4f6;border-radius:13px;background:white;color:#1c2851;font-weight:800}
+.game-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.stat{background:#edf2ff;border-radius:12px;padding:9px 13px;color:#43517c;font-weight:1000;font-size:13px}.boss-banner{margin:16px 0 0;text-align:center;padding:11px;border-radius:14px;background:linear-gradient(90deg,#fff1ce,#ffe2e2);color:#9a432d;font-weight:1000}
+.question-box{margin:15px auto 18px;max-width:610px;text-align:center;padding:22px 12px;border-radius:22px;background:radial-gradient(circle at 50% 0,#e6f4ff,#f1efff);border:2px solid white;box-shadow:inset 0 0 0 1px #dce5fa}.question{font-size:clamp(48px,12vw,76px);font-weight:1000;letter-spacing:1px;color:#273866}.answer{display:block;width:min(100%,350px);margin:0 auto;text-align:center;padding:13px;border-radius:15px;border:3px solid #c9d8fa;font-size:30px;font-weight:1000;color:#17244e;background:white;appearance:textfield}.answer::-webkit-inner-spin-button,.answer::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.feedback{min-height:30px;text-align:center;font-size:17px;font-weight:1000;margin:13px 0;color:#58658a}.game-actions{justify-content:center}.result-stars{text-align:center;font-size:42px;letter-spacing:4px;margin:12px}
+.map-wrap{padding:18px;border-radius:20px;background:linear-gradient(145deg,#d9f3e8,#dceaff);border:2px solid white}.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.node{min-height:78px;border-radius:17px;background:#fff9;display:grid;place-items:center;text-align:center;font-weight:1000;color:#657195;border:2px solid #ffffff}.node.done{background:#baf1d9;color:#13765d}.node.current{background:#ffe28d;color:#8c5711;border:3px solid #ffbd3c;transform:scale(1.04);box-shadow:0 5px 12px #9b6b2440}.node small{font-size:10px}
+.list{display:grid;gap:9px}.entry{display:flex;justify-content:space-between;gap:12px;padding:13px 15px;background:#f0f3fb;border-radius:13px;font-weight:900;color:#3b4974}.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shop-item{padding:16px;border:2px solid #f1e4c8;border-radius:19px;background:linear-gradient(145deg,#fffaf0,#fff2d6);text-align:center}.shop-item .pet{font-size:43px}.shop-item strong{display:block;margin:7px 0 2px}.shop-item small{color:#8b754c;font-weight:800}.shop-item button{margin-top:11px;width:100%}
+footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#15234e;color:white;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:10;font-weight:900}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-grid{grid-template-columns:1fr}.hero-art{right:1%;opacity:.8}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.app{padding:14px 13px 28px}.brand-mark{width:45px;height:45px;font-size:25px;border-radius:15px}.brand h1{font-size:21px}.brand small{font-size:9px}.top-right{gap:6px}.crystal-pill{padding:9px 10px;font-size:12px}.icon-btn{padding:8px 10px}.hero{padding:23px 20px;border-radius:23px}.hero-art{font-size:84px;right:-5px;bottom:-6px;opacity:.5}.hero p{max-width:78%}.mode-grid{gap:10px}.mode-card{min-height:128px;padding:14px;border-radius:18px}.mode-card .emoji{font-size:28px;margin-bottom:7px}.mode-card strong{font-size:16px}.mode-card small{font-size:11px}.field-grid{grid-template-columns:1fr}.map{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.node{min-height:67px;font-size:12px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
-<body><main class="app">
-<header class="top"><div class="brand"><div class="logo">🧭</div><div><h1>Mathe-Abenteuer <span style="color:#2563eb">3.0</span></h1><div class="sub">Rechnen, entdecken, aufsteigen!</div></div></div><div class="pill">💎 <span id="crystals">0</span> Kristalle</div></header>
-<section id="home" class="panel"><h2>Wohin geht dein Abenteuer?</h2><p>Wähle deinen Spielmodus und sammle Punkte. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</p>
-<div class="grid">
-<button class="mode mplus" onclick="setup(0)"><span>➕ Plus-Reise</span><small>Addieren trainieren</small></button>
-<button class="mode mminus" onclick="setup(1)"><span>➖ Minus-Reise</span><small>Subtrahieren trainieren</small></button>
-<button class="mode mend" onclick="setup(2)"><span>♾️ Endlos-Modus</span><small>Wie lange hältst du durch?</small></button>
-<button class="mode mad" onclick="showAdventure()"><span>🗺️ Abenteuer</span><small>Level, Sterne und Bosskämpfe</small></button>
-<button class="mode mtime" onclick="startTimed()"><span>⏱️ Zeit-Challenge</span><small>60 Sekunden – schaffst du den Rekord?</small></button>
-<button class="mode mrank" onclick="showRanks()"><span>🏆 Rangliste</span><small>Deine persönlichen Bestleistungen</small></button>
-<button class="mode mshop" onclick="showShop()"><span>🎁 Kristall-Shop</span><small>Begleiter und Designs freischalten</small></button>
-</div></section>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="brand-mark">🧭</div><div><h1>Mathe-Abenteuer <span>3.0</span></h1><small>Rechnen · Entdecken · Aufsteigen</small></div></div>
+ <div class="top-right"><div class="crystal-pill">💎 <span id="crystals">0</span></div><button class="icon-btn" onclick="toggleFullscreen()" title="Vollbild">⛶</button></div>
+</header>
 
-<section id="setup" class="panel hidden"><h2 id="setupTitle">Spiel einstellen</h2><div class="field">Zahlenbereich<select id="range"><option value="10">Bis 10</option><option value="20">Bis 20</option><option value="100" selected>Bis 100</option><option value="1000">Bis 1.000</option></select></div><div class="field">Aufgabenanzahl<select id="count"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="50">50 Aufgaben</option><option value="100">100 Aufgaben</option><option value="0">Unendlich</option></select></div><div class="actions"><button class="primary" onclick="beginSetup()">Los geht's!</button><button class="secondary" onclick="home()">Zurück</button></div></section>
+<section id="home" class="view active">
+ <div class="hero"><div class="hero-content"><div class="eyebrow">Deine nächste Mission wartet</div><h2>Werde zum<br>Rechen-Champion!</h2><p>Stell dich kniffligen Aufgaben, besiege Bossgegner und sammle Kristalle für deinen eigenen Abenteuer-Shop.</p></div><div class="hero-art">🦊</div></div>
+ <div class="section-head"><h3>🎮 Spielmodi</h3><span>Wähle deine Herausforderung</span></div>
+ <div class="mode-grid">
+  <button class="mode-card plus" onclick="openSetup(0)"><span class="emoji">➕</span><strong>Plus-Reise</strong><small>Trainiere das Addieren</small></button>
+  <button class="mode-card minus" onclick="openSetup(1)"><span class="emoji">➖</span><strong>Minus-Reise</strong><small>Werde fit im Subtrahieren</small></button>
+  <button class="mode-card endless" onclick="openSetup(2)"><span class="emoji">♾️</span><strong>Endlos-Modus</strong><small>Wie lange hältst du durch?</small></button>
+  <button class="mode-card adventure" onclick="showAdventure()"><span class="emoji">🗺️</span><strong>Abenteuerwelt</strong><small>Level, Sterne und Bosskämpfe</small></button>
+  <button class="mode-card timed" onclick="startTimed()"><span class="emoji">⏱️</span><strong>Zeit-Challenge</strong><small>60 Sekunden auf Zeit</small></button>
+  <button class="mode-card ranks" onclick="showRanks()"><span class="emoji">🏆</span><strong>Rangliste</strong><small>Deine persönlichen Rekorde</small></button>
+  <button class="mode-card shop" onclick="showShop()"><span class="emoji">🎁</span><strong>Kristall-Shop</strong><small>Hol dir neue Begleiter</small></button>
+ </div>
+ <div class="bottom-grid">
+  <div class="mini-panel"><h3>🧭 Dein Abenteuer-Fortschritt</h3><div class="mini-row"><span>Freigeschaltetes Level</span><b id="homeLevel">1</b></div><div class="progress-track"><div id="homeProgress" class="progress-fill"></div></div><div class="mini-row"><span id="homeStars">0 Sterne gesammelt</span><span>⭐</span></div></div>
+  <div class="mini-panel"><h3>✨ Dein Inventar</h3><div class="mini-row"><span>Freigeschaltete Shop-Items</span><b id="homeItems">0</b></div><div class="mini-row"><span>Gesammelte Kristalle</span><b id="homeCrystals">0 💎</b></div></div>
+ </div>
+</section>
 
-<section id="game" class="panel hidden"><div class="gamehead"><span class="stat" id="progress">Aufgabe 1</span><span class="stat" id="score">⭐ 0 richtig</span><span class="stat" id="timer">⏱️ --</span></div><div id="bossTag" class="feedback"></div><div class="question"><span id="a">2</span> <span id="op">+</span> <span id="b">3</span> = ?</div><input id="answer" class="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="Deine Antwort"><div id="feedback" class="feedback"></div><div class="actions" style="justify-content:center"><button id="checkBtn" class="primary">Antwort prüfen</button><button class="secondary" onclick="home()">Abbrechen</button></div></section>
+<section id="setup" class="view panel">
+ <h2 id="setupTitle">Spiel vorbereiten</h2><p class="lead">Stell deine Herausforderung ein und leg los.</p>
+ <div class="field-grid"><label class="field">Zahlenbereich<select id="range"><option value="10">Bis 10</option><option value="20">Bis 20</option><option value="100" selected>Bis 100</option><option value="1000">Bis 1.000</option></select></label><label class="field">Aufgabenanzahl<select id="count"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="50">50 Aufgaben</option><option value="100">100 Aufgaben</option><option value="0">Unendlich</option></select></label></div>
+ <div class="actions"><button class="btn primary" onclick="beginSetup()">🚀 Los geht's!</button><button class="btn secondary" onclick="goHome()">Zurück</button></div>
+</section>
 
-<section id="result" class="panel hidden"><h2 id="resultTitle">Geschafft!</h2><p id="resultText"></p><div id="stars" style="font-size:42px;text-align:center"></div><div class="actions"><button class="primary" onclick="home()">Hauptmenü</button><button class="gold" onclick="showRanks()">Rangliste ansehen</button></div></section>
+<section id="game" class="view panel">
+ <div class="game-top"><span class="stat" id="progress">AUFGABE 1</span><span class="stat" id="score">⭐ 0 richtig</span><span class="stat" id="timer">⏱️ --</span></div>
+ <div id="bossTag" class="boss-banner" style="display:none"></div>
+ <div class="question-box"><div class="eyebrow" style="color:#7b86aa">Löse die Aufgabe</div><div class="question"><span id="a">2</span> <span id="op">+</span> <span id="b">3</span> = ?</div></div>
+ <input id="answer" class="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="Deine Antwort">
+ <div id="feedback" class="feedback" aria-live="polite"></div>
+ <div class="actions game-actions"><button id="checkBtn" class="btn primary" onclick="checkAnswer()">Antwort prüfen</button><button class="btn secondary" onclick="goHome()">Abbrechen</button></div>
+</section>
 
-<section id="adventure" class="panel hidden"><h2>🗺️ Deine Abenteuerkarte</h2><p>Schließe Level ab, sammle Sterne und meistere alle zehn Level den Boss.</p><div class="stat">Nächstes Level: <span id="nextLevel">1</span> · Gesamtsterne: <span id="totalStars">0</span></div><div id="map" class="map"></div><div class="actions"><button class="primary" onclick="startLevel()">Level starten</button><button class="secondary" onclick="home()">Zurück</button></div></section>
+<section id="result" class="view panel">
+ <h2 id="resultTitle">Mission geschafft!</h2><p id="resultText" class="lead"></p><div id="stars" class="result-stars"></div>
+ <div class="actions"><button class="btn primary" onclick="goHome()">🏠 Hauptmenü</button><button class="btn gold" onclick="showRanks()">🏆 Rangliste</button><button class="btn green" id="resultAdventure" onclick="showAdventure()">🗺️ Weiterreisen</button></div>
+</section>
 
-<section id="ranks" class="panel hidden"><h2>🏆 Deine Rangliste</h2><div class="field">Kategorie<select id="rankType" onchange="renderRanks()"><option value="practice">Training</option><option value="adventure">Abenteuer</option><option value="boss">Boss-Level</option><option value="time">Zeit-Challenge</option></select></div><div id="rankList" class="list"></div><div class="actions"><button class="secondary" onclick="home()">Zurück</button></div></section>
+<section id="adventure" class="view panel">
+ <h2>🗺️ Die Kristalllande</h2><p class="lead">Reise von Insel zu Insel. Alle 10 Level wartet ein Boss auf dich. Für jeden erstmals abgeschlossenen Abschnitt gibt es Kristalle.</p>
+ <div class="field-grid"><div class="stat">🔓 Nächstes Level: <b id="nextLevel">1</b></div><div class="stat">⭐ Gesamtsterne: <b id="totalStars">0</b></div></div>
+ <div class="map-wrap" style="margin-top:16px"><div id="map" class="map"></div></div>
+ <div class="actions"><button class="btn green" onclick="startLevel()">⚔️ Level starten</button><button class="btn secondary" onclick="goHome()">Zurück</button></div>
+</section>
 
-<section id="shop" class="panel hidden"><h2>🎁 Kristall-Shop</h2><p>Deine Kristalle: 💎 <b id="shopCrystals">0</b></p><div id="shopItems" class="grid"></div><div class="actions"><button class="secondary" onclick="home()">Zurück</button></div></section>
-<footer>Mathe-Abenteuer 3.0 · Spielstände werden lokal in deinem Browser gespeichert.</footer>
-</main>
+<section id="ranks" class="view panel">
+ <h2>🏆 Ruhmeshalle</h2><p class="lead">Deine besten Ergebnisse auf diesem Gerät.</p>
+ <label class="field">Kategorie<select id="rankType" onchange="renderRanks()"><option value="practice">Training</option><option value="adventure">Abenteuer</option><option value="boss">Boss-Level</option><option value="time">Zeit-Challenge</option></select></label>
+ <div id="rankList" class="list"></div><div class="actions"><button class="btn secondary" onclick="goHome()">Zurück</button></div>
+</section>
+
+<section id="shop" class="view panel">
+ <h2>🎁 Kristall-Shop</h2><p class="lead">Sammle Kristalle im Abenteuer und statte dich mit treuen Begleitern und besonderen Welten aus.</p>
+ <div class="stat" style="display:inline-block;margin-bottom:15px">Dein Guthaben: 💎 <b id="shopCrystals">0</b></div>
+ <div id="shopItems" class="shop-grid"></div><div class="actions"><button class="btn secondary" onclick="goHome()">Zurück</button></div>
+</section>
+<footer>MATHE-ABENTEUER 3.0 · Dein Fortschritt wird lokal in diesem Browser gespeichert.</footer>
+</div>
+<div id="toast" class="toast"></div>
+
 <script>
-let ModuleReady=false, mode=0, adventureLevel=1, timed=false, seconds=60, timerId=null, isBoss=false, gameStarted=false, currentRange=100, crystalRewarded=false;
+let mode=0, adventureLevel=1, timed=false, seconds=60, timerId=null, isBoss=false, gameStarted=false, currentRange=100, runIsAdventure=false, runIsTimed=false;
 const $=id=>document.getElementById(id);
-const read=()=>{try{return JSON.parse(localStorage.getItem('ma3')||'{}')}catch(e){return {}}};
-let data=read(); data.crystals??=0;data.levels??={};data.unlocked??=1;data.ranks??={practice:[],adventure:[],boss:[],time:[]};data.items??=[];data.stars??=0;
-function save(){localStorage.setItem('ma3',JSON.stringify(data));updateCrystals()}
-function updateCrystals(){$('crystals').textContent=data.crystals;$('shopCrystals').textContent=data.crystals}
-function show(id){['home','setup','game','result','adventure','ranks','shop'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function home(){clearInterval(timerId);timed=false;show('home');updateCrystals()}
-function setup(m){mode=m;timed=false;$('setupTitle').textContent=['Plus-Reise','Minus-Reise','Endlos-Modus'][m];$('count').value=m===2?'0':'20';show('setup')}
-function beginSetup(){currentRange=+$('range').value;const count=+$('count').value;startGame(mode,currentRange,count,false,false)}
-function startGame(m,range,count,isAdv,boss){mode=m;timed=false;isBoss=!!boss;crystalRewarded=false;gameStarted=true;currentRange=range;Module._game_start(m,range,count);$('bossTag').textContent=isBoss?'👑 BOSS-KAMPF – Zeig, was du kannst!':isAdv?'🧭 Abenteuer-Level '+adventureLevel:'';$('timer').textContent='⏱️ --';$('feedback').textContent='';$('answer').value='';$('checkBtn').textContent='Antwort prüfen';show('game');drawQuestion()}
-function drawQuestion(){$('a').textContent=Module._game_a();$('b').textContent=Module._game_b();$('op').textContent=Module._game_op()===0?'+':'−';$('progress').textContent='Aufgabe '+(Module._game_index()+1)+(Module._game_limit()?' / '+Module._game_limit():'');$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('answer').focus()}
-function checkAnswer(){if(!gameStarted)return;if(Module._game_checked())return;const val=$('answer').value;if(val.trim()===''){$('feedback').textContent='Gib zuerst eine Antwort ein.';return}const result=Module._game_check(Number(val));$('feedback').textContent=result===1?'🎉 Richtig!':`💡 Nicht ganz. Richtig wäre ${Module._game_answer()}.`;$('feedback').style.color=result===1?'#047857':'#b45309';$('checkBtn').textContent=Module._game_limit()&&Module._game_index()+1>=Module._game_limit()?'Ergebnis ansehen':'Weiter';$('score').textContent='⭐ '+Module._game_correct()+' richtig';}
+function loadData(){try{return JSON.parse(localStorage.getItem('ma3')||'{}')}catch(e){return {}}}
+let data=loadData();data.crystals??=0;data.levels??={};data.unlocked??=1;data.ranks??={practice:[],adventure:[],boss:[],time:[]};data.items??=[];data.stars??=0;
+const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50],['🛡️','Ritter-Figur','Bereit für jeden Boss',35],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65]];
+function save(){localStorage.setItem('ma3',JSON.stringify(data));refreshHeader()}
+function refreshHeader(){$('crystals').textContent=data.crystals;$('shopCrystals').textContent=data.crystals;$('homeLevel').textContent=data.unlocked;$('homeStars').textContent=data.stars+' Sterne gesammelt';$('homeProgress').style.width=Math.min(100,((data.unlocked-1)%10)*10)+'%';$('homeItems').textContent=data.items.length;$('homeCrystals').textContent=data.crystals+' 💎'}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+function goHome(){clearInterval(timerId);timerId=null;timed=false;gameStarted=false;showView('home');refreshHeader()}
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird von diesem Browser nicht unterstützt.'))}else document.exitFullscreen?.()}
+function openSetup(m){mode=m;runIsAdventure=false;runIsTimed=false;$('setupTitle').textContent=['Plus-Reise','Minus-Reise','Endlos-Modus'][m];$('count').value=m===2?'0':'20';showView('setup')}
+function beginSetup(){currentRange=+$('range').value;startGame(mode,currentRange,+$('count').value,false,false)}
+function startGame(m,range,count,adventure,boss){if(!window.Module||!Module.calledRun){toast('Das Spiel lädt noch. Bitte kurz warten.');return}mode=m;runIsAdventure=!!adventure;runIsTimed=!!timed;isBoss=!!boss;gameStarted=true;currentRange=range;Module._game_start(m,range,count);$('bossTag').style.display=isBoss?'block':'none';$('bossTag').textContent=isBoss?'👑 BOSS-KAMPF · Besiege den Rechenwächter!':'';$('timer').textContent=runIsTimed?'⏱️ 60':'⏱️ ∞';$('feedback').textContent='';$('answer').value='';$('checkBtn').textContent='Antwort prüfen';showView('game');drawQuestion()}
+function drawQuestion(){$('a').textContent=Module._game_a();$('b').textContent=Module._game_b();$('op').textContent=Module._game_op()===0?'+':'−';const n=Module._game_index()+1,limit=Module._game_limit();$('progress').textContent='AUFGABE '+n+(limit?' / '+limit:'');$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('answer').focus()}
+function checkAnswer(){if(!gameStarted||Module._game_checked())return;const value=$('answer').value;if(value.trim()===''){toast('Gib zuerst eine Antwort ein.');return}const result=Module._game_check(Number(value));$('feedback').textContent=result===1?'🎉 Volltreffer!':`💡 Fast! Richtig wäre ${Module._game_answer()}.`;$('feedback').style.color=result===1?'#168263':'#ad6826';$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('checkBtn').textContent=Module._game_limit()&&Module._game_index()+1>=Module._game_limit()?'Ergebnis ansehen':'Weiter'}
 function nextQuestion(){const n=Module._game_next();if(n===0){finishGame();return}if(n===-1)return;$('answer').value='';$('feedback').textContent='';$('checkBtn').textContent='Antwort prüfen';drawQuestion()}
-$('checkBtn').addEventListener('click',()=>{if(Module._game_checked())nextQuestion();else checkAnswer()});
-function finishGame(){gameStarted=false;clearInterval(timerId);const c=Module._game_correct(),w=Module._game_wrong();let stars=0;if(mode===3){stars=w===0?3:w<=2?2:w<=4?1:0;data.levels[adventureLevel]=Math.max(data.levels[adventureLevel]||0,stars);data.stars=Object.values(data.levels).reduce((a,b)=>a+b,0);if(adventureLevel>=data.unlocked)data.unlocked=adventureLevel+1;if(!crystalRewarded){data.crystals+=10+stars*5;crystalRewarded=true}addRank('adventure',c);if(isBoss)addRank('boss',c);save()}else if(timed){addRank('time',c);save()}else{addRank('practice',c);save()}
-$('resultTitle').textContent=timed?'Zeit vorbei!':'Runde abgeschlossen!';$('resultText').textContent=`${c} richtige Antworten und ${w} Fehler.`;$('stars').textContent=mode===3?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'Gut gemacht!';show('result');}
 function addRank(type,score){const arr=data.ranks[type]||[];arr.push({score,date:new Date().toLocaleDateString('de-DE')});arr.sort((a,b)=>b.score-a.score);data.ranks[type]=arr.slice(0,10)}
-function startTimed(){mode=2;seconds=60;startGame(2,100,0,false,false);timed=true;$('timer').textContent='⏱️ 60';timerId=setInterval(()=>{seconds--;$('timer').textContent='⏱️ '+seconds;if(seconds<=0){clearInterval(timerId);finishGame()}},1000)}
-function showAdventure(){show('adventure');$('nextLevel').textContent=data.unlocked;$('totalStars').textContent=data.stars;let out='';for(let i=1;i<=Math.max(20,data.unlocked+4);i++){const s=data.levels[i]||0;out+=`<div class="node ${s?'done':''} ${i===data.unlocked?'current':''}">${i%10===0?'👑':'🧭'}<br>${i}<br>${s?'⭐'.repeat(s):'🔒'.repeat(i>data.unlocked?1:0)}</div>`} $('map').innerHTML=out}
-function startLevel(){adventureLevel=data.unlocked;isBoss=adventureLevel%10===0;startGame(3,Math.min(1000,adventureLevel*10+20),isBoss?10:8,true,isBoss)}
-function showRanks(){renderRanks();show('ranks')}
-function renderRanks(){const a=data.ranks[$('rankType').value]||[];$('rankList').innerHTML=a.length?a.map((x,i)=>`<div class="entry"><span>${i+1}. Platz · ${x.date}</span><b>${x.score} ⭐</b></div>`).join(''):'<p>Noch keine Ergebnisse gespeichert. Starte eine Runde!</p>'}
-const shop=[['🐉','Drachen-Begleiter',30],['🦊','Fuchs-Begleiter',25],['🌌','Sternen-Hintergrund',40],['✨','Glitzer-Effekt',50],['🛡️','Ritter-Figur',35],['🌳','Wald-Welt',45]];
-function showShop(){ $('shopItems').innerHTML=shop.map((x,i)=>{const owned=data.items.includes(i);return `<div class="shopitem"><div style="font-size:34px">${x[0]}</div><b>${x[1]}</b><div>💎 ${x[2]}</div><button class="${owned?'secondary':'gold'}" ${owned?'disabled':''} onclick="buy(${i})">${owned?'Gekauft':'Kaufen'}</button></div>`}).join('');updateCrystals();show('shop')}
-function buy(i){if(data.items.includes(i))return;const cost=shop[i][2];if(data.crystals<cost){alert('Du brauchst noch mehr Kristalle!');return}data.crystals-=cost;data.items.push(i);save();showShop()}
+function finishGame(){gameStarted=false;clearInterval(timerId);timerId=null;const c=Module._game_correct(),w=Module._game_wrong();let stars=0;let reward=0;
+ if(runIsAdventure){stars=w===0?3:w<=2?2:w<=4?1:0;const first=!Object.prototype.hasOwnProperty.call(data.levels,String(adventureLevel));data.levels[adventureLevel]=Math.max(data.levels[adventureLevel]||0,stars);data.stars=Object.values(data.levels).reduce((a,b)=>a+b,0);if(adventureLevel>=data.unlocked)data.unlocked=adventureLevel+1;if(first){reward=10+stars*5;data.crystals+=reward}addRank('adventure',c);if(isBoss)addRank('boss',c)}
+ else if(runIsTimed){addRank('time',c)}else addRank('practice',c);
+ save();$('resultTitle').textContent=runIsTimed?'Zeit ist um!':'Mission abgeschlossen!';$('resultText').textContent=`${c} richtige Antworten · ${w} Fehler${reward?' · +'+reward+' Kristalle 💎':''}`;$('stars').textContent=runIsAdventure?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'🌟 Gut gemacht!';$('resultAdventure').style.display=runIsAdventure?'inline-block':'none';showView('result')}
+function startTimed(){timed=true;seconds=60;startGame(2,100,0,false,false);if(!gameStarted)return;$('timer').textContent='⏱️ 60';timerId=setInterval(()=>{seconds--;$('timer').textContent='⏱️ '+seconds;if(seconds<=0){clearInterval(timerId);finishGame()}},1000)}
+function showAdventure(){refreshHeader();adventureLevel=data.unlocked;$('nextLevel').textContent=data.unlocked;$('totalStars').textContent=data.stars;let out='';const max=Math.max(20,data.unlocked+4);for(let i=1;i<=max;i++){const s=data.levels[i]||0;const locked=i>data.unlocked;out+=`<div class="node ${s?'done':''} ${i===data.unlocked?'current':''}">${i%10===0?'👑':s?'🌟':locked?'🔒':'🧭'}<b>${i}</b><small>${s?'⭐'.repeat(s):i%10===0?'BOSS':'LEVEL'}</small></div>`}$('map').innerHTML=out;showView('adventure')}
+function startLevel(){adventureLevel=data.unlocked;isBoss=adventureLevel%10===0;timed=false;startGame(3,Math.min(1000,adventureLevel*10+20),isBoss?10:8,true,isBoss)}
+function showRanks(){renderRanks();showView('ranks')}
+function renderRanks(){const a=data.ranks[$('rankType').value]||[];$('rankList').innerHTML=a.length?a.map((x,i)=>`<div class="entry"><span>${['🥇','🥈','🥉'][i]||'🏅'} ${i+1}. Platz · ${x.date}</span><b>${x.score} ⭐</b></div>`).join(''):'<p class="lead">Noch keine Ergebnisse. Starte eine Runde und sichere dir deinen ersten Eintrag!</p>'}
+function showShop(){$('shopItems').innerHTML=shop.map((x,i)=>{const owned=data.items.includes(i);return `<div class="shop-item"><div class="pet">${x[0]}</div><strong>${x[1]}</strong><small>${x[2]}</small><div style="font-weight:1000;margin-top:8px;color:#94620f">💎 ${x[3]}</div><button class="btn ${owned?'secondary':'gold'}" ${owned?'disabled':''} onclick="buyItem(${i})">${owned?'Im Inventar':'Kaufen'}</button></div>`}).join('');refreshHeader();showView('shop')}
+function buyItem(i){if(data.items.includes(i))return;const cost=shop[i][3];if(data.crystals<cost){toast('Dafür fehlen dir noch Kristalle!');return}data.crystals-=cost;data.items.push(i);save();showShop();toast('🎉 '+shop[i][1]+' freigeschaltet!')}
+$('checkBtn').addEventListener('click',()=>{if(!gameStarted)return;if(Module._game_checked())nextQuestion();else checkAnswer()});
 $('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){if(Module._game_checked())nextQuestion();else checkAnswer()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')home()});
-function begin(){ModuleReady=true;Module._game_init();updateCrystals()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('game').classList.contains('active'))goHome()});
+function boot(){Module._game_init();refreshHeader()}
 </script>
-<script>var Module={onRuntimeInitialized:begin};</script>
+<script>var Module={onRuntimeInitialized:boot};</script>
 <script src="game.js"></script>
 </body></html>

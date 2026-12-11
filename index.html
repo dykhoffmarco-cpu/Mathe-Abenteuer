@@ -48,7 +48,7 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
 </header>
 
 <section id="home" class="view active">
- <div class="hero"><div class="hero-content"><div class="eyebrow">Deine nächste Mission wartet</div><h2>Werde zum<br>Rechen-Champion!</h2><p>Stell dich kniffligen Aufgaben, besiege Bossgegner und sammle Kristalle für deinen eigenen Abenteuer-Shop.</p></div><div class="hero-art">🦊</div></div>
+ <div class="hero"><div class="hero-content"><div class="eyebrow">Deine nächste Mission wartet</div><h2>Werde zum<br>Rechen-Champion!</h2><p>Stell dich kniffligen Aufgaben, besiege Bossgegner und sammle Kristalle für deinen eigenen Abenteuer-Shop.</p></div><div class="hero-art" id="heroArt">🦊</div></div>
  <div class="section-head"><h3>🎮 Spielmodi</h3><span>Wähle deine Herausforderung</span></div>
  <div class="mode-grid">
   <button class="mode-card plus" onclick="openSetup(0)"><span class="emoji">➕</span><strong>Plus-Reise</strong><small>Trainiere das Addieren</small></button>
@@ -58,6 +58,7 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
   <button class="mode-card timed" onclick="startTimed()"><span class="emoji">⏱️</span><strong>Zeit-Challenge</strong><small>60 Sekunden auf Zeit</small></button>
   <button class="mode-card ranks" onclick="showRanks()"><span class="emoji">🏆</span><strong>Rangliste</strong><small>Deine persönlichen Rekorde</small></button>
   <button class="mode-card shop" onclick="showShop()"><span class="emoji">🎁</span><strong>Kristall-Shop</strong><small>Hol dir neue Begleiter</small></button>
+  <button class="mode-card ranks" onclick="showInventory()"><span class="emoji">🎒</span><strong>Inventar</strong><small>Gekaufte Dinge ausrüsten</small></button>
  </div>
  <div class="bottom-grid">
   <div class="mini-panel"><h3>🧭 Dein Abenteuer-Fortschritt</h3><div class="mini-row"><span>Freigeschaltetes Level</span><b id="homeLevel">1</b></div><div class="progress-track"><div id="homeProgress" class="progress-fill"></div></div><div class="mini-row"><span id="homeStars">0 Sterne gesammelt</span><span>⭐</span></div></div>
@@ -103,6 +104,13 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
  <div class="stat" style="display:inline-block;margin-bottom:15px">Dein Guthaben: 💎 <b id="shopCrystals">0</b></div>
  <div id="shopItems" class="shop-grid"></div><div class="actions"><button class="btn secondary" onclick="goHome()">Zurück</button></div>
 </section>
+
+<section id="inventory" class="view panel">
+ <h2>🎒 Dein Inventar</h2><p class="lead">Wähle aus, was dich auf deinem Abenteuer begleiten soll. Deine Auswahl wird gespeichert.</p>
+ <div id="equippedSummary" class="stat" style="display:inline-block;margin-bottom:15px"></div>
+ <div id="inventoryItems" class="shop-grid"></div>
+ <div class="actions"><button class="btn secondary" onclick="goHome()">Zurück</button></div>
+</section>
 <footer>MATHE-ABENTEUER 3.0 · Dein Fortschritt wird lokal in diesem Browser gespeichert.</footer>
 </div>
 <div id="toast" class="toast"></div>
@@ -111,17 +119,27 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
 let mode=0, adventureLevel=1, timed=false, seconds=60, timerId=null, isBoss=false, gameStarted=false, currentRange=100, runIsAdventure=false, runIsTimed=false;
 const $=id=>document.getElementById(id);
 function loadData(){try{return JSON.parse(localStorage.getItem('ma3')||'{}')}catch(e){return {}}}
-let data=loadData();data.crystals??=0;data.levels??={};data.unlocked??=1;data.ranks??={practice:[],adventure:[],boss:[],time:[]};data.items??=[];data.stars??=0;
-const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50],['🛡️','Ritter-Figur','Bereit für jeden Boss',35],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65]];
+let data=loadData();data.crystals??=0;data.levels??={};data.unlocked??=1;data.ranks??={practice:[],adventure:[],boss:[],time:[]};data.items??=[];data.stars??=0;data.equipped??={pet:null,background:null,character:null,effect:null};
+const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
 function save(){localStorage.setItem('ma3',JSON.stringify(data));refreshHeader()}
-function refreshHeader(){$('crystals').textContent=data.crystals;$('shopCrystals').textContent=data.crystals;$('homeLevel').textContent=data.unlocked;$('homeStars').textContent=data.stars+' Sterne gesammelt';$('homeProgress').style.width=Math.min(100,((data.unlocked-1)%10)*10)+'%';$('homeItems').textContent=data.items.length;$('homeCrystals').textContent=data.crystals+' 💎'}
+function refreshHeader(){$('crystals').textContent=data.crystals;applyEquippedLook();$('shopCrystals').textContent=data.crystals;$('homeLevel').textContent=data.unlocked;$('homeStars').textContent=data.stars+' Sterne gesammelt';$('homeProgress').style.width=Math.min(100,((data.unlocked-1)%10)*10)+'%';$('homeItems').textContent=data.items.length;$('homeCrystals').textContent=data.crystals+' 💎'}
+function applyEquippedLook(){
+ const pet=data.equipped.pet!==null?shop[data.equipped.pet][0]:'🦊';
+ const character=data.equipped.character!==null?shop[data.equipped.character][0]:'🧭';
+ $('heroArt').textContent=pet;
+ const bg=data.equipped.background;
+ const hero=$('home').querySelector('.hero');
+ hero.style.background=bg===2?'linear-gradient(110deg,#172554,#4338a5 65%,#7c3aed)':bg===5?'linear-gradient(110deg,#075e54,#16856b 65%,#65a30d)':'linear-gradient(110deg,#3b58a2ed,#5543a7e8 65%,#8d4e9be8)';
+ document.querySelector('.brand-mark').textContent=character;
+ document.body.dataset.effect=data.equipped.effect===3?'sparkle':'';
+}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
 function goHome(){clearInterval(timerId);timerId=null;timed=false;gameStarted=false;showView('home');refreshHeader()}
 function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird von diesem Browser nicht unterstützt.'))}else document.exitFullscreen?.()}
 function openSetup(m){mode=m;runIsAdventure=false;runIsTimed=false;$('setupTitle').textContent=['Plus-Reise','Minus-Reise','Endlos-Modus'][m];$('count').value=m===2?'0':'20';showView('setup')}
 function beginSetup(){currentRange=+$('range').value;startGame(mode,currentRange,+$('count').value,false,false)}
-function startGame(m,range,count,adventure,boss){if(!window.Module||!Module.calledRun){toast('Das Spiel lädt noch. Bitte kurz warten.');return}mode=m;runIsAdventure=!!adventure;runIsTimed=!!timed;isBoss=!!boss;gameStarted=true;currentRange=range;Module._game_start(m,range,count);$('bossTag').style.display=isBoss?'block':'none';$('bossTag').textContent=isBoss?'👑 BOSS-KAMPF · Besiege den Rechenwächter!':'';$('timer').textContent=runIsTimed?'⏱️ 60':'⏱️ ∞';$('feedback').textContent='';$('answer').value='';$('checkBtn').textContent='Antwort prüfen';showView('game');drawQuestion()}
+function startGame(m,range,count,adventure,boss){if(!window.Module||!Module.calledRun){toast('Das Spiel lädt noch. Bitte kurz warten.');return}mode=m;runIsAdventure=!!adventure;runIsTimed=!!timed;isBoss=!!boss;gameStarted=true;currentRange=range;Module._game_start(m,range,count);$('bossTag').style.display=isBoss?'block':'none';$('bossTag').textContent=(isBoss?'👑 BOSS-KAMPF · Besiege den Rechenwächter!':'')+(data.equipped.pet!==null?'  '+shop[data.equipped.pet][0]+' Dein Begleiter feuert dich an!':'');$('timer').textContent=runIsTimed?'⏱️ 60':'⏱️ ∞';$('feedback').textContent='';$('answer').value='';$('checkBtn').textContent='Antwort prüfen';showView('game');drawQuestion()}
 function drawQuestion(){$('a').textContent=Module._game_a();$('b').textContent=Module._game_b();$('op').textContent=Module._game_op()===0?'+':'−';const n=Module._game_index()+1,limit=Module._game_limit();$('progress').textContent='AUFGABE '+n+(limit?' / '+limit:'');$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('answer').focus()}
 function checkAnswer(){if(!gameStarted||Module._game_checked())return;const value=$('answer').value;if(value.trim()===''){toast('Gib zuerst eine Antwort ein.');return}const result=Module._game_check(Number(value));$('feedback').textContent=result===1?'🎉 Volltreffer!':`💡 Fast! Richtig wäre ${Module._game_answer()}.`;$('feedback').style.color=result===1?'#168263':'#ad6826';$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('checkBtn').textContent=Module._game_limit()&&Module._game_index()+1>=Module._game_limit()?'Ergebnis ansehen':'Weiter'}
 function nextQuestion(){const n=Module._game_next();if(n===0){finishGame();return}if(n===-1)return;$('answer').value='';$('feedback').textContent='';$('checkBtn').textContent='Antwort prüfen';drawQuestion()}
@@ -137,6 +155,22 @@ function showRanks(){renderRanks();showView('ranks')}
 function renderRanks(){const a=data.ranks[$('rankType').value]||[];$('rankList').innerHTML=a.length?a.map((x,i)=>`<div class="entry"><span>${['🥇','🥈','🥉'][i]||'🏅'} ${i+1}. Platz · ${x.date}</span><b>${x.score} ⭐</b></div>`).join(''):'<p class="lead">Noch keine Ergebnisse. Starte eine Runde und sichere dir deinen ersten Eintrag!</p>'}
 function showShop(){$('shopItems').innerHTML=shop.map((x,i)=>{const owned=data.items.includes(i);return `<div class="shop-item"><div class="pet">${x[0]}</div><strong>${x[1]}</strong><small>${x[2]}</small><div style="font-weight:1000;margin-top:8px;color:#94620f">💎 ${x[3]}</div><button class="btn ${owned?'secondary':'gold'}" ${owned?'disabled':''} onclick="buyItem(${i})">${owned?'Im Inventar':'Kaufen'}</button></div>`}).join('');refreshHeader();showView('shop')}
 function buyItem(i){if(data.items.includes(i))return;const cost=shop[i][3];if(data.crystals<cost){toast('Dafür fehlen dir noch Kristalle!');return}data.crystals-=cost;data.items.push(i);save();showShop();toast('🎉 '+shop[i][1]+' freigeschaltet!')}
+function showInventory(){
+ const owned=data.items||[];
+ $('equippedSummary').textContent='Aktiv: '+(data.equipped.pet!==null?shop[data.equipped.pet][1]:'Kein Begleiter')+' · '+(data.equipped.background!==null?shop[data.equipped.background][1]:'Standard-Hintergrund');
+ $('inventoryItems').innerHTML=owned.length?owned.map(i=>{
+   const item=shop[i],type=item[4],active=data.equipped[type]===i;
+   const typeName={pet:'Begleiter',background:'Hintergrund',character:'Figur',effect:'Effekt'}[type];
+   return `<div class="shop-item"><div class="pet">${item[0]}</div><strong>${item[1]}</strong><small>${typeName}</small><button class="btn ${active?'green':'primary'}" onclick="toggleEquip(${i})">${active?'Ausgerüstet ✓':'Ausrüsten'}</button></div>`;
+ }).join(''):'<p class="lead">Dein Inventar ist noch leer. Im Kristall-Shop kannst du Gegenstände kaufen.</p>';
+ showView('inventory');
+}
+function toggleEquip(i){
+ const type=shop[i][4];
+ data.equipped??={pet:null,background:null,character:null,effect:null};
+ data.equipped[type]=data.equipped[type]===i?null:i;
+ save();showInventory();toast(data.equipped[type]===i?'✨ Ausgerüstet!':'Gegenstand abgelegt.');
+}
 $('checkBtn').addEventListener('click',()=>{if(!gameStarted)return;if(Module._game_checked())nextQuestion();else checkAnswer()});
 $('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){if(Module._game_checked())nextQuestion();else checkAnswer()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('game').classList.contains('active'))goHome()});

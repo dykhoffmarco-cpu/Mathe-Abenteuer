@@ -8,7 +8,17 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900;1000&display=swap');
 :root{--navy:#111a3b;--navy2:#202c58;--ink:#172044;--muted:#7580a8;--paper:#fffdf6;--gold:#ffcf55;--cyan:#5be0e6;--pink:#ff7da9;--green:#55d6a1;--violet:#a88bff;--shadow:0 18px 45px #09112d35}
-*{box-sizing:border-box}html{min-height:100%;background:#101936}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 10% 5%,#31477e 0,transparent 35%),radial-gradient(ellipse at 90% 15%,#4c347e 0,transparent 30%),linear-gradient(145deg,#111a3b,#1d2852 60%,#172b4b);background-attachment:fixed;overflow-x:hidden}body.world-stars{background:radial-gradient(circle at 15% 15%,#6551b8 0,transparent 32%),radial-gradient(circle at 85% 75%,#233f88 0,transparent 35%),linear-gradient(145deg,#10102e,#24174c 55%,#111a3b)}body.world-forest{background:radial-gradient(circle at 12% 10%,#4b9b76 0,transparent 32%),radial-gradient(circle at 88% 75%,#315f3c 0,transparent 35%),linear-gradient(145deg,#123b3a,#1b644f 55%,#193b36)}
+*{box-sizing:border-box}html{min-height:100%;background:#101936}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 10% 5%,#31477e 0,transparent 35%),radial-gradient(ellipse at 90% 15%,#4c347e 0,transparent 30%),linear-gradient(145deg,#111a3b,#1d2852 60%,#172b4b);background-attachment:fixed;overflow-x:hidden}body.world-stars{background:radial-gradient(circle at 15% 15%,#8068df 0,transparent 34%),radial-gradient(circle at 85% 75%,#3654ad 0,transparent 38%),linear-gradient(145deg,#090b2b,#24134f 55%,#101b43)!important;background-attachment:fixed!important}
+body.world-forest{background:radial-gradient(circle at 12% 10%,#65bd8b 0,transparent 34%),radial-gradient(circle at 88% 75%,#4c8b4e 0,transparent 38%),linear-gradient(145deg,#0b3935,#17694e 55%,#193b36)!important;background-attachment:fixed!important}
+body.world-castle{background:radial-gradient(circle at 15% 10%,#f2c56b 0,transparent 34%),radial-gradient(circle at 85% 75%,#a66bd0 0,transparent 38%),linear-gradient(145deg,#34204f,#6b3f78 55%,#27335f)!important;background-attachment:fixed!important}
+body.world-stars:before,body.world-forest:before,body.world-castle:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.42}
+body.world-stars:before{background-image:radial-gradient(2px 2px at 12% 22%,#fff 98%,transparent),radial-gradient(2px 2px at 72% 18%,#fff 98%,transparent),radial-gradient(3px 3px at 88% 62%,#fff 98%,transparent),radial-gradient(2px 2px at 42% 82%,#fff 98%,transparent),radial-gradient(2px 2px at 58% 45%,#fff 98%,transparent);background-size:230px 190px}
+body.world-forest:before{background-image:radial-gradient(ellipse at 8% 30%,#b5ef9b55 0 7%,transparent 8%),radial-gradient(ellipse at 92% 70%,#b5ef9b44 0 8%,transparent 9%),radial-gradient(ellipse at 70% 12%,#b5ef9b33 0 6%,transparent 7%);background-size:340px 280px}
+body.world-castle:before{background-image:radial-gradient(2px 2px at 18% 20%,#fff2c4 98%,transparent),radial-gradient(3px 3px at 78% 28%,#fff2c4 98%,transparent),radial-gradient(2px 2px at 55% 78%,#fff2c4 98%,transparent);background-size:260px 220px}
+.app{position:relative;z-index:1}
+body.world-stars .panel{background:linear-gradient(145deg,#fffdf2f5,#eeeafff2);border-color:#c5b7ff}
+body.world-forest .panel{background:linear-gradient(145deg,#fffff0f5,#e8f8eaf2);border-color:#a8dfb6}
+body.world-castle .panel{background:linear-gradient(145deg,#fffaf0f5,#f4e8fff2);border-color:#e4c28b}
 button,input,select{font:inherit}button{cursor:pointer;border:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #65e7ed;outline-offset:3px}
 .app{width:min(1160px,100%);margin:auto;padding:22px 24px 40px}
 header{display:flex;align-items:center;justify-content:space-between;gap:15px;color:white;margin-bottom:24px}
@@ -119,7 +129,18 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
 let mode=0, adventureLevel=1, selectedLevel=1, timed=false, seconds=60, timerId=null, isBoss=false, gameStarted=false, currentRange=100, runIsAdventure=false, runIsTimed=false;
 const $=id=>document.getElementById(id);
 function loadData(){try{return JSON.parse(localStorage.getItem('ma3')||'{}')}catch(e){return {}}}
-let data=loadData();data.crystals??=0;data.levels??={};data.unlocked??=1;data.ranks??={practice:[],adventure:[],boss:[],time:[]};data.items??=[];data.stars??=0;data.equipped??={pet:null,background:null,character:null,effect:null};data.soundOn??=true;
+let data=loadData();
+data.crystals??=0;data.levels??={};data.unlocked??=1;
+data.ranks??={practice:[],adventure:[],boss:[],time:[]};
+if(!Array.isArray(data.items))data.items=[];
+data.stars??=0;
+// Alte Spielstände ergänzen, statt unvollständige Ausrüstungsdaten zu behalten.
+data.equipped={pet:null,background:null,character:null,effect:null,...(data.equipped||{})};
+for(const type of ['pet','background','character','effect']){
+ const index=data.equipped[type];
+ if(!Number.isInteger(index)||!data.items.includes(index)||!shop[index]||shop[index][4]!==type)data.equipped[type]=null;
+}
+data.soundOn??=true;
 const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
 function save(){localStorage.setItem('ma3',JSON.stringify(data));refreshHeader()}
 function refreshHeader(){$('crystals').textContent=data.crystals;applyEquippedLook();$('shopCrystals').textContent=data.crystals;$('homeLevel').textContent=data.unlocked;$('homeStars').textContent=data.stars+' Sterne gesammelt';$('homeProgress').style.width=Math.min(100,((data.unlocked-1)%10)*10)+'%';$('homeItems').textContent=data.items.length;$('homeCrystals').textContent=data.crystals+' 💎'}
@@ -130,11 +151,10 @@ function applyEquippedLook(){
  const bg=data.equipped.background;
  const hero=$('home').querySelector('.hero');
  const questionBox=$('game').querySelector('.question-box');
- const world=bg===2?'world-stars':bg===5?'world-forest':'';
- document.body.classList.toggle('world-stars',world==='world-stars');
- document.body.classList.toggle('world-forest',world==='world-forest');
- hero.style.background=bg===2?'linear-gradient(110deg,#172554,#4338a5 65%,#7c3aed)':bg===5?'linear-gradient(110deg,#075e54,#16856b 65%,#65a30d)':'linear-gradient(110deg,#3b58a2ed,#5543a7e8 65%,#8d4e9be8)';
- questionBox.style.background=bg===2?'radial-gradient(circle at 20% 0,#d9d2ff,#dce8ff)':bg===5?'radial-gradient(circle at 20% 0,#c7f7dc,#e4f6c9)':'radial-gradient(circle at 50% 0,#e6f4ff,#f1efff)';
+ const world=bg===2?'world-stars':bg===5?'world-forest':bg===7?'world-castle':'';
+ for(const cls of ['world-stars','world-forest','world-castle'])document.body.classList.toggle(cls,world===cls);
+ hero.style.background=bg===2?'linear-gradient(110deg,#172554,#4338a5 65%,#7c3aed)':bg===5?'linear-gradient(110deg,#075e54,#16856b 65%,#65a30d)':bg===7?'linear-gradient(110deg,#71452c,#9b5b83 65%,#d19b49)':'linear-gradient(110deg,#3b58a2ed,#5543a7e8 65%,#8d4e9be8)';
+ questionBox.style.background=bg===2?'radial-gradient(circle at 20% 0,#d9d2ff,#dce8ff)':bg===5?'radial-gradient(circle at 20% 0,#c7f7dc,#e4f6c9)':bg===7?'radial-gradient(circle at 20% 0,#ffe7bd,#f1dcff)':'radial-gradient(circle at 50% 0,#e6f4ff,#f1efff)';
  questionBox.classList.toggle('magic-active',data.equipped.effect===3);
  document.querySelector('.brand-mark').textContent=character;
  $('playerBadge').textContent=character+' Abenteurer';

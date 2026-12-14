@@ -171,7 +171,7 @@ data.stars??=0;
 // weiter unten, nachdem die Shop-Liste definiert wurde.
 data.equipped={pet:null,background:null,character:null,effect:null,...(data.equipped||{})};
 data.soundOn??=true;
-const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
+const shop=[['🐉','Drache','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
 // Ausrüstung erst validieren, nachdem shop vollständig angelegt ist.
 for(const type of ['pet','background','character','effect']){
  const index=data.equipped[type];

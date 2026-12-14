@@ -250,13 +250,15 @@ function updateBattleHud(){
 function setupBattle(boss){
  playerLives=maxPlayerLives=5;
  battleActive=runIsAdventure;
+ $('lifeStat').style.display=runIsAdventure?'inline-block':'none';
  const pool=boss?bossEnemies:normalEnemies;
  const enemy=pool[boss?Math.floor((adventureLevel/10-1)%pool.length):((adventureLevel-1)%pool.length)];
  enemyMaxHp=enemyHp=boss?11:6;
  if($('enemyAvatar'))$('enemyAvatar').textContent=enemy[0];
- if($('enemyName'))$('enemyName').textContent=enemy[1];
+ if($('enemyName')){$('enemyName').textContent='';$('enemyName').style.display='none';}
  if($('enemyType'))$('enemyType').textContent=boss?'👑 BOSS-GEGNER':'⚔️ GEGNER';
  if($('battleHud'))$('battleHud').style.display=battleActive?'grid':'none';
+ if(!runIsAdventure&&$('lifeStat'))$('lifeStat').style.display='none';
  updateBattleHud();
 }
 function takePlayerDamage(){
@@ -297,12 +299,18 @@ function checkAnswer(){
  if(result===1){
   playTone('correct');
   if(battleActive)damageEnemy();
-  $('feedback').textContent=battleActive?'⚔️ Treffer! Du hast dem Gegner 1 Schaden zugefügt!':'🎉 Richtig! Sehr gut!';
+  const correctMessages=battleActive
+   ?['⚔️ Treffer! 1 Schaden verursacht!','💥 Volltreffer!','✨ Das saß! Der Gegner verliert 1 HP!','🎯 Genau getroffen!']
+   :['🎉 Richtig gerechnet!','⭐ Stark gelöst!','✨ Genau richtig!','🚀 Weiter so!','🧠 Das sitzt!'];
+  $('feedback').textContent=correctMessages[Math.floor(Math.random()*correctMessages.length)];
   $('feedback').style.color='#168263';
  }else{
   playTone('wrong');
-  takePlayerDamage();
-  $('feedback').textContent=`❌ Leider falsch. Die richtige Lösung lautet: ${solution}. Du verlierst ein Herz!`;
+  if(battleActive)takePlayerDamage();
+  const wrongMessages=battleActive
+   ?['💔 Daneben! Du verlierst ein Herz.','🛡️ Der Gegner trifft zurück! Ein Herz verloren.','😬 Knapp vorbei! Das kostet ein Herz.','💥 Autsch! Ein Herz weniger.']
+   :['❌ Das war leider falsch.','🔎 Nicht ganz – schau dir die Lösung an.','💡 Diesmal daneben. Beim nächsten Versuch klappt es!','📘 Ein Fehler ist eine Chance zum Lernen.'];
+  $('feedback').textContent=wrongMessages[Math.floor(Math.random()*wrongMessages.length)]+' Richtige Lösung: '+solution+'.';
   $('feedback').style.color='#ad6826';
  }
  $('score').textContent='⭐ '+Module._game_correct()+' richtig';
@@ -350,7 +358,13 @@ function finishGame(){
  $('resultText').textContent=runIsAdventure&&!adventureWon
   ?`${c} richtige Antworten · ${w} Fehler · Der Gegner hat noch ${enemyHp} HP. Versuche es erneut!`
   :`${c} richtige Antworten · ${w} Fehler${reward?' · +'+reward+' Kristalle 💎':''}`;
- $('stars').textContent=runIsAdventure?(adventureWon?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'Keine Sterne – besiege den Gegner beim nächsten Versuch!'):'🌟 Gut gemacht!';
+ let resultMessage='';
+ if(c>0&&w===0)resultMessage='🏆 Fehlerfrei! Fantastische Runde!';
+ else if(c>=8&&w<=2)resultMessage='🌟 Sehr starke Leistung!';
+ else if(c>=5&&w<=4)resultMessage='👍 Gut gekämpft – du wirst besser!';
+ else if(c>0)resultMessage='💪 Dranbleiben! Übung macht sicherer.';
+ else resultMessage='📚 Heute war es schwierig. Versuch es noch einmal!';
+ $('stars').textContent=runIsAdventure?(adventureWon?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'Keine Sterne – besiege den Gegner beim nächsten Versuch!'):resultMessage;
  $('resultAdventure').style.display=runIsAdventure?'inline-block':'none';
  showView('result');
 }

@@ -104,7 +104,19 @@ footer{text-align:center;color:#8d9bc4;font-size:11px;font-weight:700;margin:22p
 <section id="game" class="view panel">
  <div class="game-top"><span class="stat" id="progress">AUFGABE 1</span><span class="stat" id="score">⭐ 0 richtig</span><span class="stat" id="timer">⏱️ --</span><span class="stat" id="lifeStat">❤️❤️❤️❤️❤️</span><span class="stat" id="playerBadge">🧭 Abenteurer</span></div>
  <div id="bossTag" class="boss-banner" style="display:none"></div>
- <div id="companionStage" class="companion-stage" style="display:none"><div class="companion-avatar" id="gameCompanion">🐉</div><div class="companion-copy"><strong id="companionName">Dein Begleiter</strong><small>„Du schaffst das! Weiter so!“</small></div></div>
+  <div id="battleHud" class="battle-hud">
+   <div class="battle-card">
+    <div class="battle-label"><span>🛡️ DEINE LEBEN</span><span id="lifeCount">5 / 5</span></div>
+    <div class="battle-hearts" id="battleHearts">❤️❤️❤️❤️❤️</div>
+    <div class="health-track"><div id="playerHealthFill" class="health-fill"></div></div>
+   </div>
+   <div class="battle-card enemy" id="enemyCard">
+    <div class="battle-label"><span id="enemyType">GEGNER</span><span id="enemyHpText">6 / 6 HP</span></div>
+    <div class="battle-character"><span class="battle-avatar" id="enemyAvatar">👾</span><span class="battle-name" id="enemyName">Waldschleim</span></div>
+    <div class="health-track"><div id="enemyHealthFill" class="health-fill"></div></div>
+   </div>
+  </div>
+  <div id="companionStage" class="companion-stage" style="display:none"><div class="companion-avatar" id="gameCompanion">🐉</div><div class="companion-copy"><strong id="companionName">Dein Begleiter</strong><small>„Du schaffst das! Weiter so!“</small></div></div>
  <div class="question-box"><div class="eyebrow" style="color:#7b86aa">Löse die Aufgabe</div><div class="question"><span id="a">2</span> <span id="op">+</span> <span id="b">3</span> = ?</div></div>
  <input id="answer" class="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="Deine Antwort">
  <div id="feedback" class="feedback" aria-live="polite"></div>

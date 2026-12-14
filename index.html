@@ -237,13 +237,14 @@ function beginSetup(){currentRange=+$('range').value;startGame(mode,currentRange
 const normalEnemies=[['🟢','Waldschleim'],['👺','Waldkobold'],['🦇','Schattenfledermaus'],['💀','Knochenwächter'],['🐺','Nachtwolf'],['🦂','Kristallskorpion']];
 const bossEnemies=[['👹','Rechen-Oger'],['🐉','Kristalldrache'],['🧙','Schattenmagier']];
 function updateBattleHud(){
- $('lifeStat').textContent='❤️'.repeat(playerLives)+'🖤'.repeat(maxPlayerLives-playerLives);
- $('lifeCount').textContent=playerLives+' / '+maxPlayerLives;
- $('battleHearts').textContent='❤️'.repeat(playerLives)+'🖤'.repeat(maxPlayerLives-playerLives);
- $('playerHealthFill').style.width=(playerLives/maxPlayerLives*100)+'%';
+ const hearts='❤️'.repeat(playerLives)+'🖤'.repeat(maxPlayerLives-playerLives);
+ if($('lifeStat'))$('lifeStat').textContent=hearts;
+ if($('lifeCount'))$('lifeCount').textContent=playerLives+' / '+maxPlayerLives;
+ if($('battleHearts'))$('battleHearts').textContent=hearts;
+ if($('playerHealthFill'))$('playerHealthFill').style.width=(playerLives/maxPlayerLives*100)+'%';
  if(battleActive){
-  $('enemyHpText').textContent=enemyHp+' / '+enemyMaxHp+' HP';
-  $('enemyHealthFill').style.width=(enemyHp/enemyMaxHp*100)+'%';
+  if($('enemyHpText'))$('enemyHpText').textContent=enemyHp+' / '+enemyMaxHp+' HP';
+  if($('enemyHealthFill'))$('enemyHealthFill').style.width=(enemyHp/enemyMaxHp*100)+'%';
  }
 }
 function setupBattle(boss){
@@ -252,9 +253,10 @@ function setupBattle(boss){
  const pool=boss?bossEnemies:normalEnemies;
  const enemy=pool[boss?Math.floor((adventureLevel/10-1)%pool.length):((adventureLevel-1)%pool.length)];
  enemyMaxHp=enemyHp=boss?11:6;
- $('enemyAvatar').textContent=enemy[0];$('enemyName').textContent=enemy[1];
- $('enemyType').textContent=boss?'👑 BOSS-GEGNER':'⚔️ GEGNER';
- $('battleHud').style.display=battleActive?'grid':'none';
+ if($('enemyAvatar'))$('enemyAvatar').textContent=enemy[0];
+ if($('enemyName'))$('enemyName').textContent=enemy[1];
+ if($('enemyType'))$('enemyType').textContent=boss?'👑 BOSS-GEGNER':'⚔️ GEGNER';
+ if($('battleHud'))$('battleHud').style.display=battleActive?'grid':'none';
  updateBattleHud();
 }
 function takePlayerDamage(){
@@ -268,7 +270,22 @@ function damageEnemy(){
  void $('enemyCard').offsetWidth;
  $('enemyCard').classList.add('enemy-hit');
 }
-function startGame(m,range,count,adventure,boss){if(!window.Module||!Module.calledRun){toast('Das Spiel lädt noch. Bitte kurz warten.');return}mode=m;runIsAdventure=!!adventure;runIsTimed=!!timed;isBoss=!!boss;gameStarted=true;currentRange=range;setupBattle(!!boss);Module._game_start(m,range,count);$('bossTag').style.display=(isBoss||data.equipped.pet!==null)?'block':'none';$('bossTag').textContent=(isBoss?'👑 BOSS-KAMPF · Besiege den Rechenwächter!':'')+(data.equipped.pet!==null?'  '+shop[data.equipped.pet][0]+' Dein Begleiter feuert dich an!':'');applyEquippedLook();$('timer').textContent=runIsTimed?'⏱️ 60':(mode===2?'♾️ Endlos':'⏱️ --');$('finishRunBtn').style.display=(mode===2&&!runIsTimed)?'inline-block':'none';$('feedback').textContent=(mode===2&&!runIsTimed)?'Endlos: Du kannst jederzeit beenden. Bei 0 Herzen ist die Runde vorbei.':'';$('answer').value='';$('checkBtn').textContent='Antwort prüfen';showView('game');drawQuestion()}
+function startGame(m,range,count,adventure,boss){
+ if(!window.Module||!Module.calledRun){toast('Das Spiel lädt noch. Bitte kurz warten.');return}
+ mode=m;runIsAdventure=!!adventure;runIsTimed=!!timed;isBoss=!!boss;gameStarted=true;currentRange=range;
+ // Zuerst exakt den bisherigen, funktionierenden Spielstart ausführen.
+ Module._game_start(m,range,count);
+ $('bossTag').style.display=(isBoss||data.equipped.pet!==null)?'block':'none';
+ $('bossTag').textContent=(isBoss?'👑 BOSS-KAMPF · Besiege den Rechenwächter!':'')+(data.equipped.pet!==null?'  '+shop[data.equipped.pet][0]+' Dein Begleiter feuert dich an!':'');
+ applyEquippedLook();
+ $('timer').textContent=runIsTimed?'⏱️ 60':(mode===2?'♾️ Endlos':'⏱️ --');
+ $('finishRunBtn').style.display=(mode===2&&!runIsTimed)?'inline-block':'none';
+ $('feedback').textContent=(mode===2&&!runIsTimed)?'Endlos: Du kannst jederzeit beenden. Bei 0 Herzen ist die Runde vorbei.':'';
+ $('answer').value='';$('checkBtn').textContent='Antwort prüfen';
+ showView('game');drawQuestion();
+ // Neue Kampfanzeige erst initialisieren, nachdem die Aufgabe bereits sichtbar ist.
+ try{setupBattle(!!boss)}catch(error){console.error('Kampfanzeige konnte nicht initialisiert werden:',error);battleActive=false;$('battleHud').style.display='none'}
+}
 function drawQuestion(){$('a').textContent=Module._game_a();$('b').textContent=Module._game_b();$('op').textContent=Module._game_op()===0?'+':'−';const n=Module._game_index()+1,limit=Module._game_limit();$('progress').textContent='AUFGABE '+n+(limit?' / '+limit:'');$('score').textContent='⭐ '+Module._game_correct()+' richtig';$('answer').focus()}
 function checkAnswer(){
  if(!gameStarted||Module._game_checked())return;

@@ -134,14 +134,17 @@ data.crystals??=0;data.levels??={};data.unlocked??=1;
 data.ranks??={practice:[],adventure:[],boss:[],time:[]};
 if(!Array.isArray(data.items))data.items=[];
 data.stars??=0;
-// Alte Spielstände ergänzen, statt unvollständige Ausrüstungsdaten zu behalten.
+// Alte Spielstände ergänzen. Die Prüfung der Shop-Gegenstände erfolgt
+// weiter unten, nachdem die Shop-Liste definiert wurde.
 data.equipped={pet:null,background:null,character:null,effect:null,...(data.equipped||{})};
+data.soundOn??=true;
+const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
+// Ausrüstung erst validieren, nachdem shop vollständig angelegt ist.
 for(const type of ['pet','background','character','effect']){
  const index=data.equipped[type];
  if(!Number.isInteger(index)||!data.items.includes(index)||!shop[index]||shop[index][4]!==type)data.equipped[type]=null;
 }
-data.soundOn??=true;
-const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
+
 function save(){localStorage.setItem('ma3',JSON.stringify(data));refreshHeader()}
 function refreshHeader(){$('crystals').textContent=data.crystals;applyEquippedLook();$('shopCrystals').textContent=data.crystals;$('homeLevel').textContent=data.unlocked;$('homeStars').textContent=data.stars+' Sterne gesammelt';$('homeProgress').style.width=Math.min(100,((data.unlocked-1)%10)*10)+'%';$('homeItems').textContent=data.items.length;$('homeCrystals').textContent=data.crystals+' 💎'}
 function applyEquippedLook(){

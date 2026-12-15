@@ -171,7 +171,7 @@ data.stars??=0;
 // weiter unten, nachdem die Shop-Liste definiert wurde.
 data.equipped={pet:null,background:null,character:null,effect:null,...(data.equipped||{})};
 data.soundOn??=true;
-const shop=[['🐉','Drache','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
+const shop=[['🐉','Drachen-Begleiter','Ein kleiner Feuerdrache',30,'pet'],['🦊','Fuchs-Begleiter','Ein schlauer Weggefährte',25,'pet'],['🌌','Sternen-Hintergrund','Eine magische Nachtwelt',40,'background'],['✨','Glitzer-Effekt','Funkelnde Zaubereffekte',50,'effect'],['🛡️','Ritter-Figur','Bereit für jeden Boss',35,'character'],['🌳','Wald-Welt','Eine neue Abenteuerinsel',45,'background'],['🦉','Eulen-Begleiter','Weise Hilfe auf Reisen',55,'pet'],['🏰','Schloss-Kulisse','Ein königlicher Hintergrund',65,'background']];
 // Ausrüstung erst validieren, nachdem shop vollständig angelegt ist.
 for(const type of ['pet','background','character','effect']){
  const index=data.equipped[type];
@@ -314,7 +314,7 @@ function checkAnswer(){
   $('feedback').style.color='#ad6826';
  }
  $('score').textContent='⭐ '+Module._game_correct()+' richtig';
- if(playerLives<=0){
+ if(runIsAdventure&&playerLives<=0){
   $('feedback').textContent+=' Keine Leben mehr – der Kampf ist vorbei!';
   $('checkBtn').textContent='Ergebnis ansehen';
   finishGame();
@@ -326,15 +326,9 @@ function checkAnswer(){
   finishGame();
   return;
  }
- if(mode===2&&!runIsTimed&&mistakes>=5){
-  $('feedback').textContent+=' Deine Endlos-Runde ist vorbei!';
-  $('checkBtn').textContent='Ergebnis ansehen';
-  finishGame();
-  return;
- }
  $('checkBtn').textContent=Module._game_limit()&&Module._game_index()+1>=Module._game_limit()?'Ergebnis ansehen':'Weiter';
 }
-function nextQuestion(){if(playerLives<=0){finishGame();return}const n=Module._game_next();if(n===0){finishGame();return}if(n===-1)return;$('answer').value='';$('feedback').textContent='';$('checkBtn').textContent='Antwort prüfen';drawQuestion()}
+function nextQuestion(){if(runIsAdventure&&playerLives<=0){finishGame();return}const n=Module._game_next();if(n===0){finishGame();return}if(n===-1)return;$('answer').value='';$('feedback').textContent='';$('checkBtn').textContent='Antwort prüfen';drawQuestion()}
 function addRank(type,score){const arr=data.ranks[type]||[];arr.push({score,date:new Date().toLocaleDateString('de-DE')});arr.sort((a,b)=>b.score-a.score);data.ranks[type]=arr.slice(0,10)}
 function finishRunManually(){if(!gameStarted)return;finishGame()}
 function finishGame(){
